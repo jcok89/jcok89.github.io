@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>트럼프 카드 연상 훈련</title>
 <style>
 :root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--line:#43516a;--text:#eef3fb;--muted:#b6c4da;--accent:#7dd3fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:16px}a{color:var(--accent)}h1{font-size:clamp(24px,5vw,34px);margin:12px 0}h2{font-size:20px}p{margin:8px 0}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px;background:#26344b;color:var(--text);min-height:44px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary,button.active{background:var(--accent);color:#102032;font-weight:700;border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #facc15;outline-offset:2px}label{display:block;margin:8px 0}input,textarea{max-width:100%}textarea{width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}.tile{text-align:center;overflow-wrap:anywhere}.face{display:inline-flex;background:#fff;color:#172033;border:2px solid #d8e0ec;border-radius:12px;width:94px;height:128px;flex-direction:column;justify-content:center;align-items:center;font-size:34px;font-weight:800;line-height:1.05;box-shadow:0 3px 10px #0003}.face.red{color:#c52335}.face.mini{width:48px;height:62px;font-size:20px;border-radius:7px}.face span{font-size:1.12em}.heroCard{text-align:center;padding:18px}.picture{font-size:48px}.big{font-size:26px;font-weight:800;overflow-wrap:anywhere}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.choices button{overflow-wrap:anywhere}.ok{color:#86efac}.bad{color:#fda4af}.sequence{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.seqItem{text-align:center;max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stats div{background:#26344b;padding:10px;border-radius:10px}.stats strong{display:block;font-size:23px}progress{width:100%;accent-color:var(--accent)}.sr{position:absolute;left:-10000px}#notice{min-height:24px} @media(max-width:480px){main{padding:10px}.panel{padding:12px}.face{width:76px;height:106px;font-size:28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:6px}.choices{gap:6px}}
+.mnemonicArt{display:inline-block;width:1.65em;height:1.65em;vertical-align:middle;flex:none;border-radius:.22em}.picture .mnemonicArt{width:2em;height:2em}.mnemonicLabel{display:inline-flex;align-items:center;gap:.32em;flex-wrap:wrap;justify-content:center;max-width:100%;vertical-align:middle}.mnemonicLabel .mnemonicArt{width:1.9em;height:1.9em}
 </style></head><body><main><a href="memory.html">← 기억력 훈련실</a><h1>♠ 트럼프 카드 연상 훈련</h1><p class="muted">카드 → 별명 → 이미지 → 이야기 → 카드. 먼저 나만의 52장 사전을 만드세요.</p><div id="summary" class="panel"></div><nav id="nav" aria-label="훈련 메뉴"></nav><div id="notice" role="status"></div><section id="app" class="panel"></section><footer class="muted">V0.1.2 · 이 브라우저에 저장됩니다. 기기를 바꿀 때 JSON 백업을 사용하세요.</footer></main>
 <script>
 'use strict';
@@ -27,13 +28,13 @@ const suggestions=[
   [
     "장미|🌹|하트 A는 사랑을 상징하는 한 송이의 붉은 장미다.",
     "백조|🦢|2의 굽은 모양에서 우아한 백조의 목을 떠올린다.",
-    "세잎장미|🌹☘️|숫자 3은 세 장의 잎이다. 잎이 세 장 달린 붉은 장미 한 송이를 상상한다.",
+    "세잎장미|🌹🍃🍃🍃|붉은 장미 한 송이의 줄기에 초록 잎이 정확히 세 장 달려 있다. 잎 세 장이 하트 3의 단서다.",
     "사랑배|⛵❤️|하트 4는 사랑하는 연인이 타고 있는 붉은 하트 돛단배다.",
     "사랑별|⭐❤️|다섯 꼭짓점을 가진 별 한가운데 붉은 하트가 빛난다.",
     "붉은고기|🥩|숫자 6의 발음인 육(肉)과 하트의 붉은색을 연결해 선명한 붉은 고기 한 조각을 떠올린다.",
     "칠석교|🌉💕|7월 7일 칠석에 두 연인이 만나는 사랑의 다리를 상상한다.",
     "빨간눈사람|⛄🔴|8처럼 눈덩이 두 개가 쌓인 빨간 눈사람을 떠올린다.",
-    "빨간머리 앤|👩‍🦰📚|숫자 9의 둥근 머리와 휘어진 꼬리를 빨간머리 앤의 머리와 땋은 머리카락으로 연결한다.",
+    "큰빨간머리|👩‍🦰📏|숫자 9의 큰 둥근 부분은 유난히 큰 빨간 머리, 아래로 뻗은 부분은 빼빼한 몸이다.",
     "해바라기|🌻|10의 1은 줄기, 0은 둥근 해바라기 꽃이다.",
     "붉은.기사|🛡️❤️|하트 J는 붉은 갑옷과 하트 방패를 든 기사다.",
     "하트퀸|👸❤️|하트 Q는 붉은 하트 왕관을 쓴 여왕이다.",
@@ -49,7 +50,7 @@ const suggestions=[
     "황금도끼|🪓🟨|7의 꺾인 모양을 손잡이와 황금 도끼날로 연결한다.",
     "명품안경|👓💎|8의 두 원이 보석으로 장식된 명품 안경의 렌즈가 된다.",
     "붉은풍선|🎈|9의 둥근 머리와 아래 줄을 붉은 풍선으로 연결한다.",
-    "황금산|⛰️🟨|숫자 10의 1과 0을 큰 산과 금빛 동전의 단서로 삼아 산 전체가 황금으로 빛나는 모습을 떠올린다.",
+    "황금산|⛰️🪙✨|숫자 10의 1은 뾰족한 산봉우리, 0은 둥근 금화다. 산 전체가 황금으로 반짝인다.",
     "황금기사|🛡️🟨|다이아몬드 J는 눈부신 황금 갑옷과 황금 방패를 든 기사다.",
     "보석여왕|👸💎|다이아몬드 Q는 온몸을 반짝이는 보석으로 치장한 여왕이다.",
     "황금 왕관|👑|다이아몬드 K는 보석이 박힌 왕의 황금 왕관이다."
@@ -94,17 +95,50 @@ const zero=()=>({n:0,ok:0,ms:0,streak:0,last:0,wrong:false});
 function validate(d){if(!d||d.version!==1||!d.cards||typeof d.cards!=='object'||Array.isArray(d.cards)||!Array.isArray(d.stories))throw Error('지원하지 않는 백업 형식');const names=new Set();for(const [id,v] of Object.entries(d.cards)){if(!byId[id]||!v||typeof v.name!=='string'||!v.name.trim()||v.name.length>60||typeof v.emoji!=='string'||v.emoji.length>40||typeof v.reason!=='string'||v.reason.length>500||!validStats(v.forward)||!validStats(v.reverse)||names.has(norm(v.name)))throw Error('카드 데이터 오류 또는 별명 중복');names.add(norm(v.name))}if(d.stories.some(s=>!s||!Number.isInteger(s.n)||s.n<2||s.n>52||!Number.isInteger(s.what)||s.what<0||s.what>s.n||!Number.isInteger(s.where)||s.where<0||s.where>s.what||!Number.isFinite(s.date)))throw Error('스토리 기록 오류');return d}
 try{const raw=localStorage.getItem(KEY);if(raw)data=validate(JSON.parse(raw))}catch(e){notify('저장 데이터를 읽지 못했습니다. 백업 복원을 권장합니다.')}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){notify('저장 실패: 현재 기록은 메모리에만 있습니다. JSON 백업을 내려받으세요.');return false}}
+const artworkV3={
+  "♥3": {
+    "oldName": "세잎장미",
+    "oldEmoji": "🌹☘️",
+    "oldReason": "숫자 3은 세 장의 잎이다. 잎이 세 장 달린 붉은 장미 한 송이를 상상한다.",
+    "drawing": "<path d=\"M48 34v54\" stroke=\"#208147\" stroke-width=\"5\" stroke-linecap=\"round\"/><g fill=\"#46ad55\" stroke=\"#146943\" stroke-width=\"2\"><path d=\"M47 57Q22 57 18 40Q40 39 47 57Z\"/><path d=\"M49 69Q59 48 79 49Q76 70 49 69Z\"/><path d=\"M47 83Q22 83 20 65Q41 67 47 83Z\"/></g><path d=\"M48 43C20 42 18 23 32 21C35 9 52 9 59 19C75 16 79 37 48 43Z\" fill=\"#dc3157\" stroke=\"#9d173d\" stroke-width=\"2\"/><path d=\"M33 21Q48 17 58 29M31 30Q53 36 59 19M43 13Q53 18 51 24\" fill=\"none\" stroke=\"#ff93aa\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+  },
+  "♥9": {
+    "oldName": "빨간머리 앤",
+    "oldEmoji": "👩‍🦰📚",
+    "oldReason": "숫자 9의 둥근 머리와 휘어진 꼬리를 빨간머리 앤의 머리와 땋은 머리카락으로 연결한다.",
+    "drawing": "<path d=\"M14 45C6 28 15 14 27 12C36 3 49 8 54 11C67 4 84 16 84 29C92 40 81 54 68 55H28Q17 53 14 45Z\" fill=\"#e24732\" stroke=\"#912739\" stroke-width=\"3\"/><path d=\"M26 23Q37 13 52 18M67 18Q75 22 77 29\" fill=\"none\" stroke=\"#ff9a59\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M30 39Q47 29 60 35L69 43Q65 59 49 59Q33 59 30 39Z\" fill=\"#ffd2ab\"/><path d=\"M43 46h.01m14 0h.01\" stroke=\"#402537\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M46 54q4 3 8 0\" fill=\"none\" stroke=\"#973f38\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M49 69L36 81M51 69L63 80M48 80L45 91M52 80L56 91\" stroke=\"#384777\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M45 60h8l3 21H42Z\" fill=\"#687fde\" stroke=\"#384777\" stroke-width=\"2\"/>"
+  },
+  "♦10": {
+    "oldName": "황금산",
+    "oldEmoji": "⛰️🟨",
+    "oldReason": "숫자 10의 1과 0을 큰 산과 금빛 동전의 단서로 삼아 산 전체가 황금으로 빛나는 모습을 떠올린다.",
+    "drawing": "<path d=\"M9 77L45 22L59 41L69 33L88 77Z\" fill=\"#edac1f\" stroke=\"#925818\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M9 77L45 22L53 77Z\" fill=\"#ffe17c\"/><path d=\"M45 22L59 41L69 33L88 77L68 73Z\" fill=\"#ca8019\"/><path d=\"M30 46l15-24 13 19-13-4Z\" fill=\"#fff1aa\"/><g fill=\"#ffd450\" stroke=\"#9a5a17\" stroke-width=\"2\"><ellipse cx=\"62\" cy=\"78\" rx=\"13\" ry=\"7\"/><ellipse cx=\"70\" cy=\"68\" rx=\"13\" ry=\"7\"/><circle cx=\"79\" cy=\"79\" r=\"11\"/></g><path d=\"M79 73v12m-3-8h6m-6 4h6\" stroke=\"#b87b1d\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M71 14v12m-6-6h12M21 22v12m-6-6h12\" stroke=\"#9e6417\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
+  }
+};
+function mnemonicImage(cardId,value){
+  const a=artworkV3[cardId],preset=byId[cardId].options[0];
+  if(!a||norm(value.name)!==norm(preset.name)||value.emoji!==preset.emoji)return node('span',value.emoji);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 96 96');svg.setAttribute('class','mnemonicArt');
+  svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+  // All SVG markup is fixed source code; user-entered content never enters it.
+  svg.innerHTML='<rect width="96" height="96" rx="16" fill="#fff6df"/>'+a.drawing;
+  return svg;
+}
+function mnemonicLabel(cardId,value){
+  return add(node('span',undefined,'mnemonicLabel'),mnemonicImage(cardId,value),node('span',value.name));
+}
 // One-time revision 2: rename only the eight approved legacy names.
 const legacyMnemonicNames={"♠A":"엑스날리버","♠6":"여섯 사신","♠8":"죽음의 안경","♠10":"목졸림","♥3":"완벽한사랑","♥6":"붉은육","♥9":"빨간 머리","♦10":"보물산"};
-function refreshMnemonicArt(d){
-  if(d.mnemonicArtRevision===2)return {updated:0,renamed:0,skipped:0};
+function refreshMnemonicArtV2(d){
+  if(d.mnemonicArtRevision>=2)return {updated:0,renamed:0,skipped:0};
   const priorArt=d.mnemonicArtRevision===1;
   const aliases={'♠A':['엑스칼리버','엑스날리버'],'♠4':['배 이미지 죽음의 배','죽음의배'],'♥J':['붉은기사','붉은 기사'],'♣4':['행운의돛단배']};
   const match=t=>norm(t).replace(/[.·]/g,'');
   let updated=0,renamed=0,skipped=0;
   for(const c of deck){
     const v=d.cards[c.id],o=c.options[0],old=legacyMnemonicNames[c.id];
-    if(!v)continue;
+    if(!v||artworkV3[c.id])continue;
     if(old&&match(v.name)===match(old)&&norm(v.name)!==norm(o.name)){
       if(Object.entries(d.cards).some(([id,other])=>id!==c.id&&norm(other.name)===norm(o.name))){skipped++;continue}
       v.name=o.name;v.emoji=o.emoji;v.reason=o.reason;renamed++;updated++;
@@ -114,6 +148,31 @@ function refreshMnemonicArt(d){
   }
   d.mnemonicArtRevision=2;
   return {updated,renamed,skipped};
+}
+function refreshMnemonicArt(d){
+  if(d.mnemonicArtRevision>=3)return {updated:0,renamed:0,skipped:0};
+  const needsV2=!(d.mnemonicArtRevision>=2);
+  const prior=refreshMnemonicArtV2(d);
+  for(const [id,a] of Object.entries(artworkV3)){
+    const v=d.cards[id],preset=byId[id].options[0];
+    if(!v)continue;
+    const current=norm(v.name), next=norm(preset.name);
+    const legacy=needsV2&&current===norm(legacyMnemonicNames[id]);
+    if(!legacy&&current!==norm(a.oldName)&&current!==next)continue;
+    const rename=current!==next;
+    if(rename&&Object.entries(d.cards).some(([otherId,other])=>otherId!==id&&norm(other.name)===norm(preset.name))){
+      prior.skipped++;continue;
+    }
+    // A chosen matching nickname makes the revised drawing available; retain any custom fields.
+    const emoji=v.emoji===a.oldEmoji||!v.emoji?preset.emoji:v.emoji;
+    const reason=v.reason===a.oldReason||!v.reason?preset.reason:v.reason;
+    if(rename||emoji!==v.emoji||reason!==v.reason){
+      if(rename){v.name=preset.name;prior.renamed++}
+      v.emoji=emoji;v.reason=reason;prior.updated++;
+    }
+  }
+  d.mnemonicArtRevision=3;
+  return prior;
 }
 const refreshed=refreshMnemonicArt(data);
 if((refreshed.updated||refreshed.skipped)&&save())notify('추천 별명 '+refreshed.renamed+'장 변경, 이미지·설명 '+refreshed.updated+'장 갱신. 기존 학습 기록 유지.'+(refreshed.skipped?' 중복 별명 '+refreshed.skipped+'장은 변경하지 않았습니다.':''));
@@ -125,20 +184,20 @@ function clearTimer(){if(timer!==null){clearTimeout(timer);timer=null}}
 function go(m){clearTimer();mode=m;session=null;story=null;editing=null;render()}
 function render(){summary();el('nav').replaceChildren(...menus.map(([m,t])=>btn(t,()=>go(m),m===mode?'active':'')));app.replaceChildren();if(mode==='catalog')catalog();if(mode==='learn')learnSetup();if(mode==='quiz')quizSetup();if(mode==='story')storySetup();if(mode==='records')records()}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function catalog(){app.replaceChildren(node('h2','52장 별명 도감'),node('p','추천 별명은 초안입니다. 자신에게 익숙하고 선명한 이미지를 선택하세요. 미등록 카드는 테스트에 나오지 않습니다.','muted'));const opts=select([['all','전체'],['new','미등록'],['weak','복습 필요'],...suits.map(s=>[s,s])]);opts.value=filter;opts.onchange=()=>{filter=opts.value;editing=null;catalog()};app.append(field('카드 필터',opts));if(editing)app.append(editor(byId[editing],()=>{editing=null;catalog();summary()}));const g=node('div',undefined,'grid');deck.filter(c=>filter==='all'||filter===c.s||(filter==='new'&&!data.cards[c.id])||(filter==='weak'&&data.cards[c.id]&&level(data.cards[c.id])<3)).forEach(c=>{const v=data.cards[c.id];const b=btn('',()=>{editing=c.id;catalog();el('editor').scrollIntoView({block:'nearest'})},'tile');add(b,card(c,true),node('div',v?v.emoji+' '+v.name:'미등록'),node('small','Lv. '+level(v)));g.append(b)});app.append(g)}
-function editor(c,done){const box=node('div',undefined,'panel');box.id='editor';const old=data.cards[c.id];const name=node('input'),emoji=node('input'),reason=node('textarea');name.maxLength=60;emoji.maxLength=40;reason.maxLength=500;reason.rows=2;name.value=old?.name||c.options[0].name;emoji.value=old?.emoji||c.options[0].emoji;reason.value=old?.reason||c.options[0].reason;const opts=node('div',undefined,'row');c.options.forEach(o=>opts.append(btn(o.emoji+' '+o.name,()=>{name.value=o.name;emoji.value=o.emoji;reason.value=o.reason})));add(box,card(c),node('h2','추천 별명 3개'),opts,field('별명',name),field('이미지 / 이모지',emoji),field('연상 이유',reason),btn('별명 확정',()=>{const nm=name.value.trim();if(!nm){notify('별명을 입력하세요.');return}if(Object.entries(data.cards).some(([id,v])=>id!==c.id&&norm(v.name)===norm(nm))){notify('이미 사용 중인 별명입니다. 다른 이름을 선택하세요.');return}const same=old&&old.name===nm&&old.emoji===emoji.value.trim();if(old&&!same&&!confirm('별명 또는 이미지 변경 시 이 카드의 인출 기록이 초기화됩니다. 변경할까요?'))return;data.cards[c.id]={name:nm,emoji:emoji.value.trim(),reason:reason.value.trim(),forward:same?old.forward:zero(),reverse:same?old.reverse:zero()};if(save())notify(c.id+' 별명을 저장했습니다.');done()},'primary'));return box}
+function catalog(){app.replaceChildren(node('h2','52장 별명 도감'),node('p','추천 별명은 초안입니다. 자신에게 익숙하고 선명한 이미지를 선택하세요. 미등록 카드는 테스트에 나오지 않습니다.','muted'));const opts=select([['all','전체'],['new','미등록'],['weak','복습 필요'],...suits.map(s=>[s,s])]);opts.value=filter;opts.onchange=()=>{filter=opts.value;editing=null;catalog()};app.append(field('카드 필터',opts));if(editing)app.append(editor(byId[editing],()=>{editing=null;catalog();summary()}));const g=node('div',undefined,'grid');deck.filter(c=>filter==='all'||filter===c.s||(filter==='new'&&!data.cards[c.id])||(filter==='weak'&&data.cards[c.id]&&level(data.cards[c.id])<3)).forEach(c=>{const v=data.cards[c.id];const b=btn('',()=>{editing=c.id;catalog();el('editor').scrollIntoView({block:'nearest'})},'tile');add(b,card(c,true),v?add(node('div'),mnemonicLabel(c.id,v)):node('div','미등록'),node('small','Lv. '+level(v)));g.append(b)});app.append(g)}
+function editor(c,done){const box=node('div',undefined,'panel');box.id='editor';const old=data.cards[c.id];const name=node('input'),emoji=node('input'),reason=node('textarea');name.maxLength=60;emoji.maxLength=40;reason.maxLength=500;reason.rows=2;name.value=old?.name||c.options[0].name;emoji.value=old?.emoji||c.options[0].emoji;reason.value=old?.reason||c.options[0].reason;const opts=node('div',undefined,'row');c.options.forEach(o=>opts.append(add(btn('',()=>{name.value=o.name;emoji.value=o.emoji;reason.value=o.reason}),mnemonicLabel(c.id,o))));add(box,card(c),node('h2','추천 별명 3개'),opts,field('별명',name),field('이미지 / 이모지',emoji),field('연상 이유',reason),btn('별명 확정',()=>{const nm=name.value.trim();if(!nm){notify('별명을 입력하세요.');return}if(Object.entries(data.cards).some(([id,v])=>id!==c.id&&norm(v.name)===norm(nm))){notify('이미 사용 중인 별명입니다. 다른 이름을 선택하세요.');return}const same=old&&old.name===nm&&old.emoji===emoji.value.trim();if(old&&!same&&!confirm('별명 또는 이미지 변경 시 이 카드의 인출 기록이 초기화됩니다. 변경할까요?'))return;data.cards[c.id]={name:nm,emoji:emoji.value.trim(),reason:reason.value.trim(),forward:same?old.forward:zero(),reverse:same?old.reverse:zero()};if(save())notify(c.id+' 별명을 저장했습니다.');done()},'primary'));return box}
 function learnSetup(){app.append(node('h2','별명 학습'),node('p','미등록 카드부터 4장씩 시작하세요. 직접 이미지를 떠올린 후 별명을 확정합니다.'));const count=select([4,8,13,26,52].map(n=>[n,n+'장']));const pool=select([['new','미등록 우선'],['all','전체'],...suits.map(s=>[s,s])]);add(app,field('학습 카드 수',count),field('범위',pool),btn('학습 시작',()=>{let cards=pool.value==='new'?[...shuffle(deck.filter(c=>!data.cards[c.id])),...shuffle(registered())]:shuffle(deck.filter(c=>pool.value==='all'||c.s===pool.value));let list=cards.slice(0,+count.value);learnAt(list,0)},'primary'))}
 function learnAt(list,i){if(i>=list.length){render();notify('학습을 마쳤습니다. 인출 테스트로 확인해 보세요.');return}app.replaceChildren(node('h2','별명 학습 '+(i+1)+' / '+list.length),editor(list[i],()=>{summary();learnAt(list,i+1)}),btn('건너뛰기',()=>learnAt(list,i+1)))}
 function pick(pool,dir){let list=shuffle(pool);return list.map(c=>{const s=data.cards[c.id][dir],age=Date.now()-s.last;return {c,w:(s.n?0:3)+(s.wrong?4:0)+(1-s.ok/Math.max(1,s.n))*2+Math.min(2,s.n?s.ms/s.n/5000:0)+Math.min(2,age/86400000)}}).sort((a,b)=>b.w-a.w).map(x=>x.c)}
 function quizSetup(){app.append(node('h2','양방향 인출 테스트'));if(!registered().length){app.append(node('p','먼저 도감에서 카드 별명을 확정하세요.'));return}const dir=select([['forward','카드 → 별명'],['reverse','별명 → 카드'],['mix','양방향 혼합']]),style=select([['choice','4지선다'],['typed','직접 인출']]),limit=select([0,5,3,2,1].map(n=>[n,n?n+'초':'시간 제한 없음'])),count=select([4,8,13,26,52].map(n=>[n,n+'문제'])),scope=select([['all','스마트 복습'],['wrong','오답만'],['random','무작위']]);add(app,field('방향',dir),field('응답 방식',style),field('제한 시간',limit),field('문제 수',count),field('출제 범위',scope),btn('테스트 시작',()=>{let pool=registered();if(scope.value==='wrong')pool=pool.filter(c=>dir.value==='mix'?(data.cards[c.id].forward.wrong||data.cards[c.id].reverse.wrong):data.cards[c.id][dir.value].wrong);if(!pool.length){notify('출제할 카드가 없습니다.');return}if(style.value==='choice'&&registered().length<4){notify('4지선다는 별명 4개 이상이 필요합니다. 직접 인출을 사용하세요.');return}const d=dir.value==='mix'?'forward':dir.value;let list=scope.value==='random'?shuffle(pool):pick(pool,d);session={queue:list.slice(0,+count.value).map((c,i)=>({c,dir:dir.value==='mix'?(scope.value==='wrong'?(data.cards[c.id].forward.wrong?'forward':'reverse'):(i%2?'reverse':'forward')):dir.value,retry:false})),i:0,style:style.value,limit:+limit.value,results:[],miss:[]};quizNext()},'primary'))}
-function quizNext(){clearTimer();const s=session;if(!s)return;if(s.i>=s.queue.length){quizEnd();return}const q=s.queue[s.i],c=q.c,v=data.cards[c.id];let answered=false;app.replaceChildren(node('h2','인출 '+(s.i+1)+' / '+s.queue.length+(q.retry?' · 오답 재도전':'')));const hero=node('div',undefined,'heroCard');if(q.dir==='forward')hero.append(card(c));else add(hero,node('div',v.emoji,'picture'),node('div',v.name,'big'));app.append(hero);const feedback=node('div');feedback.setAttribute('role','status');const controls=node('div');app.append(controls,feedback);let started=performance.now();function answer(value,timeout=false){if(answered||session!==s)return;answered=true;clearTimer();const ms=Math.round(performance.now()-started),correct=!timeout&&(q.dir==='forward'?norm(value)===norm(v.name):value===c.id),stat=v[q.dir];stat.n++;stat.ok+=correct?1:0;stat.ms+=ms;stat.streak=correct?stat.streak+1:0;stat.last=Date.now();stat.wrong=!correct;s.results.push({id:c.id,dir:q.dir,correct,ms,retry:q.retry});if(!correct&&!q.retry){s.miss.push(q);s.queue.splice(Math.min(s.i+4,s.queue.length),0,{...q,retry:true})}save();summary();controls.querySelectorAll('button,input,select').forEach(b=>b.disabled=true);feedback.replaceChildren(node('p',correct?'정답! '+(ms/1000).toFixed(1)+'초':(timeout?'시간 초과':'오답')+' · 정답: '+c.id+' '+v.emoji+' '+v.name,correct?'ok':'bad'),node('p',v.reason||'이미지를 다시 선명하게 떠올려 보세요.','muted'),btn('다음 문제',()=>{s.i++;quizNext()},'primary'));feedback.lastChild.focus()}
+function quizNext(){clearTimer();const s=session;if(!s)return;if(s.i>=s.queue.length){quizEnd();return}const q=s.queue[s.i],c=q.c,v=data.cards[c.id];let answered=false;app.replaceChildren(node('h2','인출 '+(s.i+1)+' / '+s.queue.length+(q.retry?' · 오답 재도전':'')));const hero=node('div',undefined,'heroCard');if(q.dir==='forward')hero.append(card(c));else add(hero,add(node('div',undefined,'picture'),mnemonicImage(c.id,v)),node('div',v.name,'big'));app.append(hero);const feedback=node('div');feedback.setAttribute('role','status');const controls=node('div');app.append(controls,feedback);let started=performance.now();function answer(value,timeout=false){if(answered||session!==s)return;answered=true;clearTimer();const ms=Math.round(performance.now()-started),correct=!timeout&&(q.dir==='forward'?norm(value)===norm(v.name):value===c.id),stat=v[q.dir];stat.n++;stat.ok+=correct?1:0;stat.ms+=ms;stat.streak=correct?stat.streak+1:0;stat.last=Date.now();stat.wrong=!correct;s.results.push({id:c.id,dir:q.dir,correct,ms,retry:q.retry});if(!correct&&!q.retry){s.miss.push(q);s.queue.splice(Math.min(s.i+4,s.queue.length),0,{...q,retry:true})}save();summary();controls.querySelectorAll('button,input,select').forEach(b=>b.disabled=true);feedback.replaceChildren(node('p',correct?'정답! '+(ms/1000).toFixed(1)+'초':(timeout?'시간 초과':'오답')+' · 정답: '+c.id,correct?'ok':'bad'),add(node('div'),mnemonicLabel(c.id,v)),node('p',v.reason||'이미지를 다시 선명하게 떠올려 보세요.','muted'),btn('다음 문제',()=>{s.i++;quizNext()},'primary'));feedback.lastChild.focus()}
 if(s.style==='choice'){const other=shuffle(registered().filter(x=>x.id!==c.id)).slice(0,3),choices=node('div',undefined,'choices');shuffle([c,...other]).forEach(x=>{const t=data.cards[x.id],b=btn(q.dir==='forward'?t.name:'',()=>answer(q.dir==='forward'?t.name:x.id));if(q.dir==='reverse')b.append(card(x,true));choices.append(b)});controls.append(choices)}else if(q.dir==='forward'){const input=node('input');input.placeholder='별명 입력';input.autocomplete='off';input.setAttribute('aria-label','별명 입력');add(controls,input,btn('정답 제출',()=>answer(input.value),'primary'));input.onkeydown=e=>{if(e.key==='Enter')answer(input.value)};input.focus()}else{const suit=select([['','무늬 선택'],...suits.map(x=>[x,x])]),rank=select([['','숫자 선택'],...ranks.map(x=>[x,x])]);add(controls,suit,rank,btn('정답 제출',()=>{if(suit.value&&rank.value)answer(suit.value+rank.value);else notify('무늬와 숫자를 모두 선택하세요.')},'primary'))}
 controls.append(btn('기억 안 남',()=>answer('')));started=performance.now();if(s.limit){app.append(node('small','제한 시간 '+s.limit+'초'));timer=setTimeout(()=>answer('',true),s.limit*1000)}}
 function quizEnd(){const s=session,first=s.results.filter(x=>!x.retry),ok=first.filter(x=>x.correct).length;app.replaceChildren(node('h2','테스트 결과'),node('p','첫 시도 '+ok+' / '+first.length+' 정답 ('+Math.round(ok/first.length*100)+'%)'),node('p','오답 재도전 '+s.results.filter(x=>x.retry&&x.correct).length+' / '+s.results.filter(x=>x.retry).length),...s.miss.map(q=>node('p',q.c.id+' · '+data.cards[q.c.id].name+' · '+(q.dir==='forward'?'카드 → 별명':'별명 → 카드'),'muted')),btn('다시 설정',()=>go('quiz'),'primary'))}
 function storySetup(){app.append(node('h2','스토리 연결 · 기초'),node('p','등록한 카드의 이미지를 순서대로 연결하고, 카드를 가린 뒤 배열을 복원합니다.'));const count=select([2,3,4,6,8,10,15,20,25,30,52].map(n=>[n,n+'장'])),hint=select([['yes','카드 + 별명'],['no','카드만']]);add(app,field('카드 수',count),field('관찰 힌트',hint),btn('스토리 시작',()=>{if(registered().length<+count.value){notify('선택한 카드 수만큼 별명을 먼저 등록하세요.');return}story={cards:shuffle(registered()).slice(0,+count.value),hint:hint.value==='yes',answers:[]};storyObserve()},'primary'))}
-function storyObserve(){app.replaceChildren(node('h2','왼쪽부터 이야기 연결'),node('p','각 이미지가 다음 이미지와 과장된 행동으로 이어지게 상상하세요.'));const seq=node('div',undefined,'sequence');story.cards.forEach((c,i)=>{const v=data.cards[c.id],x=add(node('div',undefined,'seqItem'),node('small',String(i+1)),node('br'),card(c,true));if(story.hint)x.append(node('div',v.emoji+' '+v.name));seq.append(x)});add(app,seq,btn('가리고 복원하기',storyRecall,'primary'))}
+function storyObserve(){app.replaceChildren(node('h2','왼쪽부터 이야기 연결'),node('p','각 이미지가 다음 이미지와 과장된 행동으로 이어지게 상상하세요.'));const seq=node('div',undefined,'sequence');story.cards.forEach((c,i)=>{const v=data.cards[c.id],x=add(node('div',undefined,'seqItem'),node('small',String(i+1)),node('br'),card(c,true));if(story.hint)x.append(add(node('div'),mnemonicLabel(c.id,v)));seq.append(x)});add(app,seq,btn('가리고 복원하기',storyRecall,'primary'))}
 function storyRecall(){const s=story;app.replaceChildren(node('h2','카드 배열 복원'),node('p','첫 이미지부터 이야기를 떠올리며 카드를 선택하세요. 같은 카드는 두 번 선택할 수 없습니다.'));const seq=node('div',undefined,'sequence');s.answers.forEach((id,i)=>seq.append(add(node('div',undefined,'seqItem'),node('small',String(i+1)),node('br'),card(byId[id],true))));app.append(seq,node('p',s.answers.length+' / '+s.cards.length+'장 선택'));const row=node('div',undefined,'row'),g=node('div',undefined,'grid');registered().forEach(c=>{const b=btn('',()=>{if(s.answers.length<s.cards.length&&!s.answers.includes(c.id)){s.answers.push(c.id);storyRecall()}},'tile');b.append(card(c,true));b.disabled=s.answers.includes(c.id)||s.answers.length>=s.cards.length;g.append(b)});const undo=btn('마지막 선택 취소',()=>{s.answers.pop();storyRecall()});undo.disabled=!s.answers.length;const submit=btn('채점하기',storyGrade,'primary');submit.disabled=s.answers.length!==s.cards.length;add(row,undo,submit);add(app,row,g)}
-function storyGrade(){const s=story,ids=s.cards.map(c=>c.id),what=s.answers.filter(id=>ids.includes(id)).length,where=s.answers.filter((id,i)=>id===ids[i]).length;data.stories.push({date:Date.now(),n:ids.length,what,where});save();app.replaceChildren(node('h2','스토리 복원 결과'),node('p','What (카드 종류): '+what+' / '+ids.length),node('p','Where (정확한 위치): '+where+' / '+ids.length));ids.forEach((id,i)=>{const v=data.cards[id],x=add(node('div',undefined,'row'),node('b',String(i+1)+'.'),card(byId[id],true),node('span',v.emoji+' '+v.name),node('span','내 답: '+s.answers[i],id===s.answers[i]?'ok':'bad'));app.append(x)});app.append(btn('다시 시작',()=>go('story'),'primary'))}
+function storyGrade(){const s=story,ids=s.cards.map(c=>c.id),what=s.answers.filter(id=>ids.includes(id)).length,where=s.answers.filter((id,i)=>id===ids[i]).length;data.stories.push({date:Date.now(),n:ids.length,what,where});save();app.replaceChildren(node('h2','스토리 복원 결과'),node('p','What (카드 종류): '+what+' / '+ids.length),node('p','Where (정확한 위치): '+where+' / '+ids.length));ids.forEach((id,i)=>{const v=data.cards[id],x=add(node('div',undefined,'row'),node('b',String(i+1)+'.'),card(byId[id],true),mnemonicLabel(id,v),node('span','내 답: '+s.answers[i],id===s.answers[i]?'ok':'bad'));app.append(x)});app.append(btn('다시 시작',()=>go('story'),'primary'))}
 function records(){app.append(node('h2','학습 기록과 백업'),node('p','숙련도 Lv.1 등록 · Lv.2 정답 경험 · Lv.3 양방향 연속 2회 · Lv.4 양방향 속도 및 정확성 기준. Lv.5 지연 인출은 후속 버전입니다.','muted'));const list=registered().sort((a,b)=>level(data.cards[a.id])-level(data.cards[b.id]));list.forEach(c=>{const v=data.cards[c.id],fmt=s=>s.n?s.ok+'/'+s.n+' · '+(s.ms/s.n/1000).toFixed(1)+'초':'미시험';app.append(node('p',c.id+' '+v.name+' · Lv.'+level(v)+' · 정방향 '+fmt(v.forward)+' / 역방향 '+fmt(v.reverse)))});app.append(node('h2','최근 스토리 기록'));data.stories.slice(-10).reverse().forEach(s=>app.append(node('p',new Date(s.date).toLocaleDateString()+' · '+s.n+'장 · What '+s.what+' / Where '+s.where)));const file=node('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','JSON 백업 선택');const exportBtn=btn('JSON 백업 다운로드',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=node('a');a.href=url;a.download='card-association-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});const restore=btn('백업 복원',async()=>{try{if(!file.files[0])throw Error('백업 파일을 선택하세요.');if(file.files[0].size>2000000)throw Error('백업 파일이 너무 큽니다.');const d=validate(JSON.parse(await file.files[0].text()));if(!confirm('현재 별명과 기록을 백업 데이터로 대체할까요?'))return;data=d;const migrated=refreshMnemonicArt(data);if(save())notify('복원 완료'+(migrated.renamed?' · 추천 별명 '+migrated.renamed+'장 변경':'')+(migrated.skipped?' · 중복 '+migrated.skipped+'장 유지':''));render()}catch(e){notify('복원 실패: '+e.message)}});add(app,exportBtn,field('백업 파일',file),restore)}
 render();
 </script></body></html>
