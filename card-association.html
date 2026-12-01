@@ -2,17 +2,73 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>트럼프 카드 연상 훈련</title>
 <style>
 :root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--line:#43516a;--text:#eef3fb;--muted:#b6c4da;--accent:#7dd3fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:16px}a{color:var(--accent)}h1{font-size:clamp(24px,5vw,34px);margin:12px 0}h2{font-size:20px}p{margin:8px 0}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px;background:#26344b;color:var(--text);min-height:44px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary,button.active{background:var(--accent);color:#102032;font-weight:700;border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #facc15;outline-offset:2px}label{display:block;margin:8px 0}input,textarea{max-width:100%}textarea{width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}.tile{text-align:center;overflow-wrap:anywhere}.face{display:inline-flex;background:#fff;color:#172033;border:2px solid #d8e0ec;border-radius:12px;width:94px;height:128px;flex-direction:column;justify-content:center;align-items:center;font-size:34px;font-weight:800;line-height:1.05;box-shadow:0 3px 10px #0003}.face.red{color:#c52335}.face.mini{width:48px;height:62px;font-size:20px;border-radius:7px}.face span{font-size:1.12em}.heroCard{text-align:center;padding:18px}.picture{font-size:48px}.big{font-size:26px;font-weight:800;overflow-wrap:anywhere}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.choices button{overflow-wrap:anywhere}.ok{color:#86efac}.bad{color:#fda4af}.sequence{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.seqItem{text-align:center;max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stats div{background:#26344b;padding:10px;border-radius:10px}.stats strong{display:block;font-size:23px}progress{width:100%;accent-color:var(--accent)}.sr{position:absolute;left:-10000px}#notice{min-height:24px} @media(max-width:480px){main{padding:10px}.panel{padding:12px}.face{width:76px;height:106px;font-size:28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:6px}.choices{gap:6px}}
-</style></head><body><main><a href="memory.html">← 기억력 훈련실</a><h1>♠ 트럼프 카드 연상 훈련</h1><p class="muted">카드 → 별명 → 이미지 → 이야기 → 카드. 먼저 나만의 52장 사전을 만드세요.</p><div id="summary" class="panel"></div><nav id="nav" aria-label="훈련 메뉴"></nav><div id="notice" role="status"></div><section id="app" class="panel"></section><footer class="muted">V0.1 · 이 브라우저에 저장됩니다. 기기를 바꿀 때 JSON 백업을 사용하세요.</footer></main>
+</style></head><body><main><a href="memory.html">← 기억력 훈련실</a><h1>♠ 트럼프 카드 연상 훈련</h1><p class="muted">카드 → 별명 → 이미지 → 이야기 → 카드. 먼저 나만의 52장 사전을 만드세요.</p><div id="summary" class="panel"></div><nav id="nav" aria-label="훈련 메뉴"></nav><div id="notice" role="status"></div><section id="app" class="panel"></section><footer class="muted">V0.1.1 · 이 브라우저에 저장됩니다. 기기를 바꿀 때 JSON 백업을 사용하세요.</footer></main>
 <script>
 'use strict';
 const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const suits=['♠','♥','♦','♣'];
 // Primary suggestions are deliberately distinct; each group is a mnemonic family, not a rule.
 const suggestions=[
-['검|⚔️|칼날처럼 뾰족한 A','쌍절곤|🥋|두 개의 봉','삼지창|🔱|세 갈래 창','의자|🪑|네 다리','장갑|🧤|다섯 손가락','자물쇠|🔒|6의 둥근 고리','낫|🌾|7처럼 꺾인 날','모래시계|⏳|8자 형태','망치|🔨|9의 머리와 손잡이','볼링핀|🎳|열 개의 핀','갈고리|🪝|J의 굽은 끝','돋보기|🔍|Q의 원과 꼬리','도끼|🪓|K처럼 갈라진 날'],
-['장미|🌹|사랑의 상징','백조|🦢|2와 닮은 목','나비|🦋|3의 굽은 날개','네잎풀|🍀|잎 네 장','불가사리|⭐|다섯 팔','달팽이|🐌|6 모양의 껍질','무지개|🌈|일곱 색','눈사람|⛄|8처럼 겹친 눈덩이','올챙이|🐸|9 같은 꼬리','해바라기|🌻|1 줄기와 0 꽃','앵무새|🦜|J처럼 구부러진 부리','인어|🧜|여왕과 물결치는 꼬리','사자|🦁|동물의 왕'],
-['다이아몬드|💎|한 개의 보석','귀걸이|💠|한 쌍의 장신구','피라미드|🔺|삼각형','보물상자|🧰|네모난 상자','오각별|🌟|다섯 꼭짓점','주사위|🎲|여섯 면','금괴|🟨|행운의 7','안경|👓|8처럼 두 개의 원','풍선|🎈|9처럼 둥근 머리와 줄','금화|🪙|10원 동전 연상','마술사|🪄|잭의 마술','여왕|👸|Queen','황금 왕관|👑|King의 왕관'],
-['코끼리|🐘|A의 큰 모습과 긴 코','토끼|🐇|귀 두 개','강아지|🐶|클로버처럼 둥근 얼굴','고양이|🐈|네 발','원숭이|🐒|다섯 손가락','문어|🐙|6의 둥근 머리를 단서로','기린|🦒|7처럼 긴 목','판다|🐼|8처럼 둥근 얼굴과 몸','고래|🐋|9처럼 큰 머리와 꼬리','펭귄|🐧|1처럼 서 있고 0처럼 둥근 배','해적|🏴‍☠️|잭 선장','마녀|🧙‍♀️|마법 여왕','고릴라|🦍|킹콩']
+  [
+    "엑스날리버|🗡️✨|검은 스페이드 A의 뾰족한 끝에서 빛나는 단 하나의 전설적인 검을 떠올린다.",
+    "쌍절곤|🥢⛓️|숫자 2는 쇠사슬로 연결된 두 개의 검은 봉이다.",
+    "삼지창|🔱|숫자 3은 삼지창의 세 갈래 날이다.",
+    "죽음의 배|⛴️💀|4의 소리인 사(死)를 단서로 저승으로 향하는 검은 배를 떠올린다.",
+    "칼장갑|🧤🔪|다섯 손가락 끝마다 날카로운 칼날이 달린 장갑이다.",
+    "여섯 사신|💀⑥|검은 망토를 입은 사신 여섯 명이 한 줄로 나타난다.",
+    "낫|🌙🪓|7의 꺾인 모양에서 사신이 휘두르는 초승달 모양의 낫을 떠올린다.",
+    "죽음의 안경|💀👓|8의 두 원이 해골이 쓰는 검은 안경 렌즈가 된다.",
+    "망치|🔨|9의 둥근 머리와 아래 손잡이가 거대한 망치로 변한다.",
+    "목졸림|🧣💀|검은 스카프가 1처럼 늘어져 0 모양의 고리를 만드는 상징적인 장면을 떠올린다.",
+    "죽음의 기사|💀🛡️|스페이드 J는 검은 갑옷과 해골 방패를 든 저승의 기사다.",
+    "페르세포네|🌑🌺|스페이드 Q는 저승의 여왕. 어두운 배경에 꽃을 든 페르세포네를 떠올린다.",
+    "하데스|👑💀|스페이드 K는 해골 왕관을 쓴 저승의 왕 하데스다."
+  ],
+  [
+    "장미|🌹|하트 A는 사랑을 상징하는 한 송이의 붉은 장미다.",
+    "백조|🦢|2의 굽은 모양에서 우아한 백조의 목을 떠올린다.",
+    "완벽한사랑|💞💖|세 개의 하트가 하나로 빛나는 완벽한 사랑을 상상한다.",
+    "사랑배|⛵❤️|하트 4는 사랑하는 연인이 타고 있는 붉은 하트 돛단배다.",
+    "사랑별|⭐❤️|다섯 꼭짓점을 가진 별 한가운데 붉은 하트가 빛난다.",
+    "붉은육|🥩|6(육)과 붉은색을 연결해 선명한 붉은 고기 한 조각을 떠올린다.",
+    "칠석교|🌉💕|7월 7일 칠석에 두 연인이 만나는 사랑의 다리를 상상한다.",
+    "빨간눈사람|⛄🔴|8처럼 눈덩이 두 개가 쌓인 빨간 눈사람을 떠올린다.",
+    "빨간 머리|👩‍🦰|9의 둥근 부분이 머리, 꼬리가 길게 늘어진 붉은 머리카락이 된다.",
+    "해바라기|🌻|10의 1은 줄기, 0은 둥근 해바라기 꽃이다.",
+    "붉은.기사|🛡️❤️|하트 J는 붉은 갑옷과 하트 방패를 든 기사다.",
+    "하트퀸|👸❤️|하트 Q는 붉은 하트 왕관을 쓴 여왕이다.",
+    "사자|🦁|하트 K는 붉은빛 갈기를 자랑하는 동물의 왕 사자다."
+  ],
+  [
+    "다이아몬드|💎|다이아몬드 A는 단 하나의 반짝이는 다이아몬드다.",
+    "귀걸이|💎💎|숫자 2는 양쪽 귀에 하나씩 달린 보석 귀걸이 한 쌍이다.",
+    "피라미드|🔺|숫자 3은 삼각형으로 보이는 거대한 피라미드다.",
+    "보물상자|🎁💰|4의 각진 모양에서 네모난 황금 보물상자를 떠올린다.",
+    "오각별|🌟|5는 다섯 꼭짓점이 번쩍이는 황금빛 별이다.",
+    "주사위|🎲|6은 여섯 면을 가진 보석 주사위다.",
+    "황금도끼|🪓🟨|7의 꺾인 모양을 손잡이와 황금 도끼날로 연결한다.",
+    "명품안경|👓💎|8의 두 원이 보석으로 장식된 명품 안경의 렌즈가 된다.",
+    "붉은풍선|🎈|9의 둥근 머리와 아래 줄을 붉은 풍선으로 연결한다.",
+    "보물산|⛰️💰|10은 넘치도록 많은 금화가 쌓인 거대한 보물산이다.",
+    "황금기사|🛡️🟨|다이아몬드 J는 눈부신 황금 갑옷과 황금 방패를 든 기사다.",
+    "보석여왕|👸💎|다이아몬드 Q는 온몸을 반짝이는 보석으로 치장한 여왕이다.",
+    "황금 왕관|👑|다이아몬드 K는 보석이 박힌 왕의 황금 왕관이다."
+  ],
+  [
+    "코끼리|🐘|클로버 A는 크고 강한 코끼리 한 마리와 기다란 코다.",
+    "토끼|🐇|2는 쫑긋 선 토끼의 두 귀다.",
+    "강아지|🐶|클로버의 세 둥근 부분을 강아지의 양쪽 귀와 얼굴로 떠올린다.",
+    "행운돛단배|⛵🍀|4는 네잎클로버, 행운의 초록 돛을 단 돛단배가 바람을 타고 나아간다.",
+    "원숭이|🐒|5는 다섯 손가락으로 나뭇가지를 붙잡은 원숭이다.",
+    "검은꼬리원숭이|🐒⚫|6의 둥글게 말린 부분을 원숭이의 길고 검은 꼬리로 연결한다.",
+    "기린|🦒|7의 긴 세로선과 꺾인 끝이 기린의 목과 머리가 된다.",
+    "판다|🐼|8의 두 둥근 부분을 판다의 머리와 통통한 몸으로 연결한다.",
+    "고래|🐋|9의 둥근 몸과 휘어진 꼬리를 고래로 상상한다.",
+    "펭귄|🐧|1처럼 곧게 서 있는 펭귄과 0처럼 둥근 배를 떠올린다.",
+    "해적|🏴‍☠️|클로버 J는 해적기를 휘날리는 해적 선장이다.",
+    "마녀|🧙‍♀️|클로버 Q는 초록 숲에서 마법을 부리는 마녀다.",
+    "고릴라|🦍|클로버 K는 힘이 센 정글의 왕 고릴라다."
+  ]
 ];
 const alternatives=[
 ['창|🗡️|방패|🛡️','가위|✂️|젓가락|🥢','삼각자|📐|포크|🍴','책상|🪑|자동차|🚗','손|✋|빗|🪮','열쇠|🔑|고리|⭕','부메랑|🪃|곡괭이|⛏️','쌍안경|🔭|수갑|⛓️','국자|🥄|프라이팬|🍳','볼링공|🎳|계산기|🧮','우산|☂️|지팡이|🦯','테니스채|🎾|거울|🪞','가위손|✂️|톱|🪚'],
@@ -38,6 +94,22 @@ const zero=()=>({n:0,ok:0,ms:0,streak:0,last:0,wrong:false});
 function validate(d){if(!d||d.version!==1||!d.cards||typeof d.cards!=='object'||Array.isArray(d.cards)||!Array.isArray(d.stories))throw Error('지원하지 않는 백업 형식');const names=new Set();for(const [id,v] of Object.entries(d.cards)){if(!byId[id]||!v||typeof v.name!=='string'||!v.name.trim()||v.name.length>60||typeof v.emoji!=='string'||v.emoji.length>40||typeof v.reason!=='string'||v.reason.length>500||!validStats(v.forward)||!validStats(v.reverse)||names.has(norm(v.name)))throw Error('카드 데이터 오류 또는 별명 중복');names.add(norm(v.name))}if(d.stories.some(s=>!s||!Number.isInteger(s.n)||s.n<2||s.n>52||!Number.isInteger(s.what)||s.what<0||s.what>s.n||!Number.isInteger(s.where)||s.where<0||s.where>s.what||!Number.isFinite(s.date)))throw Error('스토리 기록 오류');return d}
 try{const raw=localStorage.getItem(KEY);if(raw)data=validate(JSON.parse(raw))}catch(e){notify('저장 데이터를 읽지 못했습니다. 백업 복원을 권장합니다.')}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){notify('저장 실패: 현재 기록은 메모리에만 있습니다. JSON 백업을 내려받으세요.');return false}}
+// One-time visual refresh for the screenshot deck. Never change saved names or scores.
+function refreshMnemonicArt(d){
+  if(d.mnemonicArtRevision===1)return 0;
+  const aliases={'♠A':['엑스칼리버','엑스날리버'],'♠4':['배 이미지 죽음의 배','죽음의배'],'♥J':['붉은기사','붉은 기사'],'♣4':['행운의돛단배']};
+  let count=0;
+  const match=t=>norm(t).replace(/[.·]/g,'');
+  for(const c of deck){
+    const v=d.cards[c.id],o=c.options[0];
+    if(!v||![o.name,...(aliases[c.id]||[])].some(n=>match(n)===match(v.name)))continue;
+    v.emoji=o.emoji;v.reason=o.reason;count++;
+  }
+  d.mnemonicArtRevision=1;
+  return count;
+}
+const refreshed=refreshMnemonicArt(data);
+if(refreshed&&save())notify('별명 '+refreshed+'장의 이미지와 연상 설명을 업데이트했습니다. 기존 학습 기록은 유지됩니다.');
 function registered(){return deck.filter(c=>data.cards[c.id])}
 function level(v){if(!v)return 0;const f=v.forward,r=v.reverse;if(f.ok>=3&&r.ok>=3&&f.streak>=2&&r.streak>=2&&f.ms/f.n<=3000&&r.ms/r.n<=3000)return 4;if(f.streak>=2&&r.streak>=2)return 3;if(f.ok||r.ok)return 2;return 1}
 function summary(){const list=registered(),st=list.flatMap(c=>[data.cards[c.id].forward,data.cards[c.id].reverse]),n=st.reduce((a,s)=>a+s.n,0),ok=st.reduce((a,s)=>a+s.ok,0),ms=st.reduce((a,s)=>a+s.ms,0);const p=node('progress');p.max=52;p.value=list.length;const stats=node('div',undefined,'stats');[['별명 등록',list.length+'/52'],['양방향 숙련',list.filter(c=>level(data.cards[c.id])>=3).length+'장'],['인출 정확도',n?Math.round(ok/n*100)+'%':'—'],['평균 응답',n?(ms/n/1000).toFixed(1)+'초':'—']].forEach(([k,v])=>stats.append(add(node('div'),node('small',k),node('strong',v))));el('summary').replaceChildren(stats,p)}
@@ -60,6 +132,6 @@ function storySetup(){app.append(node('h2','스토리 연결 · 기초'),node('p
 function storyObserve(){app.replaceChildren(node('h2','왼쪽부터 이야기 연결'),node('p','각 이미지가 다음 이미지와 과장된 행동으로 이어지게 상상하세요.'));const seq=node('div',undefined,'sequence');story.cards.forEach((c,i)=>{const v=data.cards[c.id],x=add(node('div',undefined,'seqItem'),node('small',String(i+1)),node('br'),card(c,true));if(story.hint)x.append(node('div',v.emoji+' '+v.name));seq.append(x)});add(app,seq,btn('가리고 복원하기',storyRecall,'primary'))}
 function storyRecall(){const s=story;app.replaceChildren(node('h2','카드 배열 복원'),node('p','첫 이미지부터 이야기를 떠올리며 카드를 선택하세요. 같은 카드는 두 번 선택할 수 없습니다.'));const seq=node('div',undefined,'sequence');s.answers.forEach((id,i)=>seq.append(add(node('div',undefined,'seqItem'),node('small',String(i+1)),node('br'),card(byId[id],true))));app.append(seq,node('p',s.answers.length+' / '+s.cards.length+'장 선택'));const row=node('div',undefined,'row'),g=node('div',undefined,'grid');registered().forEach(c=>{const b=btn('',()=>{if(s.answers.length<s.cards.length&&!s.answers.includes(c.id)){s.answers.push(c.id);storyRecall()}},'tile');b.append(card(c,true));b.disabled=s.answers.includes(c.id)||s.answers.length>=s.cards.length;g.append(b)});const undo=btn('마지막 선택 취소',()=>{s.answers.pop();storyRecall()});undo.disabled=!s.answers.length;const submit=btn('채점하기',storyGrade,'primary');submit.disabled=s.answers.length!==s.cards.length;add(row,undo,submit);add(app,row,g)}
 function storyGrade(){const s=story,ids=s.cards.map(c=>c.id),what=s.answers.filter(id=>ids.includes(id)).length,where=s.answers.filter((id,i)=>id===ids[i]).length;data.stories.push({date:Date.now(),n:ids.length,what,where});save();app.replaceChildren(node('h2','스토리 복원 결과'),node('p','What (카드 종류): '+what+' / '+ids.length),node('p','Where (정확한 위치): '+where+' / '+ids.length));ids.forEach((id,i)=>{const v=data.cards[id],x=add(node('div',undefined,'row'),node('b',String(i+1)+'.'),card(byId[id],true),node('span',v.emoji+' '+v.name),node('span','내 답: '+s.answers[i],id===s.answers[i]?'ok':'bad'));app.append(x)});app.append(btn('다시 시작',()=>go('story'),'primary'))}
-function records(){app.append(node('h2','학습 기록과 백업'),node('p','숙련도 Lv.1 등록 · Lv.2 정답 경험 · Lv.3 양방향 연속 2회 · Lv.4 양방향 속도 및 정확성 기준. Lv.5 지연 인출은 후속 버전입니다.','muted'));const list=registered().sort((a,b)=>level(data.cards[a.id])-level(data.cards[b.id]));list.forEach(c=>{const v=data.cards[c.id],fmt=s=>s.n?s.ok+'/'+s.n+' · '+(s.ms/s.n/1000).toFixed(1)+'초':'미시험';app.append(node('p',c.id+' '+v.name+' · Lv.'+level(v)+' · 정방향 '+fmt(v.forward)+' / 역방향 '+fmt(v.reverse)))});app.append(node('h2','최근 스토리 기록'));data.stories.slice(-10).reverse().forEach(s=>app.append(node('p',new Date(s.date).toLocaleDateString()+' · '+s.n+'장 · What '+s.what+' / Where '+s.where)));const file=node('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','JSON 백업 선택');const exportBtn=btn('JSON 백업 다운로드',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=node('a');a.href=url;a.download='card-association-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});const restore=btn('백업 복원',async()=>{try{if(!file.files[0])throw Error('백업 파일을 선택하세요.');if(file.files[0].size>2000000)throw Error('백업 파일이 너무 큽니다.');const d=validate(JSON.parse(await file.files[0].text()));if(!confirm('현재 별명과 기록을 백업 데이터로 대체할까요?'))return;data=d;if(save())notify('복원 완료');render()}catch(e){notify('복원 실패: '+e.message)}});add(app,exportBtn,field('백업 파일',file),restore)}
+function records(){app.append(node('h2','학습 기록과 백업'),node('p','숙련도 Lv.1 등록 · Lv.2 정답 경험 · Lv.3 양방향 연속 2회 · Lv.4 양방향 속도 및 정확성 기준. Lv.5 지연 인출은 후속 버전입니다.','muted'));const list=registered().sort((a,b)=>level(data.cards[a.id])-level(data.cards[b.id]));list.forEach(c=>{const v=data.cards[c.id],fmt=s=>s.n?s.ok+'/'+s.n+' · '+(s.ms/s.n/1000).toFixed(1)+'초':'미시험';app.append(node('p',c.id+' '+v.name+' · Lv.'+level(v)+' · 정방향 '+fmt(v.forward)+' / 역방향 '+fmt(v.reverse)))});app.append(node('h2','최근 스토리 기록'));data.stories.slice(-10).reverse().forEach(s=>app.append(node('p',new Date(s.date).toLocaleDateString()+' · '+s.n+'장 · What '+s.what+' / Where '+s.where)));const file=node('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','JSON 백업 선택');const exportBtn=btn('JSON 백업 다운로드',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=node('a');a.href=url;a.download='card-association-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});const restore=btn('백업 복원',async()=>{try{if(!file.files[0])throw Error('백업 파일을 선택하세요.');if(file.files[0].size>2000000)throw Error('백업 파일이 너무 큽니다.');const d=validate(JSON.parse(await file.files[0].text()));if(!confirm('현재 별명과 기록을 백업 데이터로 대체할까요?'))return;data=d;refreshMnemonicArt(data);if(save())notify('복원 완료');render()}catch(e){notify('복원 실패: '+e.message)}});add(app,exportBtn,field('백업 파일',file),restore)}
 render();
 </script></body></html>
