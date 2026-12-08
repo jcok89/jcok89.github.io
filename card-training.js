@@ -159,17 +159,24 @@ function apply(cfg){
     if(!cfg)return;
     document.querySelectorAll('[name=mode]').forEach(r=>{if(r.value===cfg.mode)r.checked=true;});
     if(Number.isInteger(cfg.size)) $('size').value=sizes.find(n=>n>=cfg.size)??sizes.at(-1);
+    $('recall-order').value=cfg.free?'free':'ordered';
+    updateOrderSetting();
     if(Number.isInteger(cfg.seconds)) $('seconds').value=cfg.seconds;
     for(const id of ['adaptive','chunks','palace']) if(typeof cfg[id]==='boolean') $(id).checked=cfg[id];
 }
+function updateOrderSetting(){
+    $('recall-order-setting').hidden=document.querySelector('[name=mode]:checked').value!=='both';
+}
+document.querySelectorAll('[name=mode]').forEach(input=>input.addEventListener('change',updateOrderSetting));
 function config(){
     if(!sizes.includes(Number($('size').value))||!$('seconds').reportValidity())return null;
     return {mode:document.querySelector('[name=mode]:checked').value,size:Number($('size').value),seconds:Number($('seconds').value),
-        adaptive:$('adaptive').checked,chunks:$('chunks').checked,palace:$('palace').checked};
+        free:$('recall-order').value==='free',adaptive:$('adaptive').checked,chunks:$('chunks').checked,palace:$('palace').checked};
 }
 function setup(){
     if(session){stop();stash();}
     paused=false;session=null;pickerKey=null;
+    updateOrderSetting();
     $('setup').hidden=false;$('table').hidden=true;$('result').hidden=true;
     $('resume').hidden=!saved;
     $('resume-note').textContent=saved?'저장됨 · '+modes[saved.cfg.mode]+' · '+saved.cards.length+'장 · '+({observe:'관찰',recall:'회상',review:'결과'}[saved.phase]):'';
@@ -178,7 +185,7 @@ function setup(){
 function begin(cfg){
     stop();paused=false;pickerKey=null;
     const cards=shuffle(deck).slice(0,cfg.size);
-    const order=cfg.chunks?indices(cards):shuffle(indices(cards));
+    const order=cfg.chunks||cfg.mode==='both'?indices(cards):shuffle(indices(cards));
     session={version:1,id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),cfg,cards,order,
         phase:'observe',attempt:0,targets:[...order],cursor:0,answers:blank(cfg.mode,cards.length),
         observeMs:0,recallMs:0,first:null,latest:null};
@@ -230,10 +237,24 @@ function drawBoard(face, active, current){
             board.append(group);
         }
         const show=face&&set.has(i);
-        const slot=element(active?'button':'div',undefined,'slot'+(show?(red(id)?' red':''):' back')+(current===i?' current':''));
+        const free=active&&cfg.mode==='both'&&cfg.free;
+        const entered=free?session.answers[i]:null;
+        const slot=element((active&&!free||free&&set.has(i))?'button':'div',undefined,'slot'+(show?(red(id)?' red':''):' back')+(current===i?' current':''));
         slot.setAttribute('aria-label',(i+1)+'번 위치'+(show?', '+cardName(id):''));
-        if(active){slot.type='button';slot.addEventListener('click',()=>answer(i));}
+        if(slot.tagName==='BUTTON'){
+            slot.type='button';
+            if(free){
+                slot.setAttribute('aria-pressed',String(current===i));
+                if(validId(entered))slot.setAttribute('aria-label',(i+1)+'번 위치, 입력한 답 '+cardName(entered));
+            }
+            slot.addEventListener('click',()=>{
+                if(!free){answer(i);return;}
+                if(paused||session.phase!=='recall')return;
+                session.cursor=targets.indexOf(i);stash();render(false,true);
+            });
+        }
         slot.append(element('span',show?ranks[id%13]:String(i+1)));
+        if(validId(entered))slot.append(mini(entered));
         if(show){
             slot.append(element('span',suits[Math.floor(id/13)]),element('span',String(i+1),'slot-id'));
             if(cfg.palace){
@@ -272,6 +293,11 @@ function answer(id){
         return;
     }
     answers[targets[cursor]]=id;
+    if(cfg.mode==='both'&&cfg.free){
+        stash();render(false,true);
+        $('feedback').textContent=(targets[cursor]+1)+'번 '+(id===null?'답을 지웠습니다.':'답을 저장했습니다.');
+        return;
+    }
     if(cursor+1<targets.length){session.cursor++;stash();render(false,true);}
     else finish();
 }
@@ -308,13 +334,15 @@ function render(focus=false, pickerFocus=false){
         action.append(button('카드 가리기',hide));
     }else{
         const target=targets[cursor];
+        const free=cfg.mode==='both'&&cfg.free;
         const count=cfg.mode==='what'?answers.length:cursor;
         const part=cfg.chunks&&cfg.mode!=='what'?' · '+(Math.floor(target/columns(session.cards.length))+1)+'구역':'';
         $('phase').textContent=(session.attempt?'5. 다시 회상':'2. 가린 카드 회상')+part;
         $('instruction').textContent=cfg.mode==='what'?
             '본 카드의 숫자와 무늬를 선택하세요. '+count+' / '+targets.length+'장':
             (cursor+1)+' / '+targets.length+' · '+(cfg.mode==='where'?'제시된 카드가 있었던 위치를 누르세요.':target+1+'번 위치에 있었던 카드를 고르세요.');
-        drawBoard(false,cfg.mode==='where',cfg.mode==='both'?target:null);
+        if(free)$('instruction').textContent='원하는 자리를 누른 뒤 답을 고르세요. '+(target+1)+'번 선택 · '+targets.filter(i=>validId(answers[i])).length+' / '+targets.length+'장 입력';
+        drawBoard(false,cfg.mode==='where'||free,cfg.mode==='both'?target:null);
         if(cfg.mode==='where'){
             prompt.tabIndex=-1;prompt.append('찾을 카드 ',mini(session.cards[target]));prompt.hidden=false;
             action.append(button('모르겠어요',()=>answer(null),true));
@@ -322,6 +350,12 @@ function render(focus=false, pickerFocus=false){
             drawPicker(picker,cfg.mode==='what'?'what':String(target),pickerFocus);
             if(cfg.mode==='what'){
                 action.append(button(answers.length===targets.length?'채점하기':'선택한 카드만 채점',finish));
+            } else if(free){
+                action.append(button('채점하기',()=>{
+                    if(targets.some(i=>answers[i]===null)&&!confirm('답을 입력하지 않은 위치가 있습니다. 지금 채점할까요?'))return;
+                    finish();
+                }));
+                if(validId(answers[target]))action.append(button('이 위치 답 지우기',()=>answer(null),true));
             } else action.append(button('모르겠어요',()=>answer(null),true));
         }
     }
@@ -348,7 +382,7 @@ function drawPicker(container,k,focus){
     const rank=select('숫자',ranks,pickerRank,v=>pickerRank=v);
     select('무늬',suits.map((s,i)=>s+' '+suitNames[i]),pickerSuit,v=>pickerSuit=v);
     const id=()=>Number(pickerSuit)*13+Number(pickerRank);
-    const used=()=>answers.includes(id());
+    const used=()=>answers.some((value,i)=>value===id()&&!(cfg.mode==='both'&&cfg.free&&i===targets[session.cursor]));
     const add=button(cfg.mode==='what'?'카드 추가':'답 확정',()=>answer(id()));
     function toggle(){add.disabled=pickerRank===''||pickerSuit===''||used()||(cfg.mode==='what'&&answers.length>=targets.length);}
     fields.append(add);panel.append(fields);toggle();

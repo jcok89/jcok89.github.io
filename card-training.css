@@ -34,3 +34,5 @@
 .review-tile .mini { padding:2px 3px; font-size:.9rem; }
 
 .card-lab .board:not(.chunked), .card-lab .zone { grid-template-columns: repeat(var(--card-columns,5),minmax(0,1fr)); }
+
+.slot .mini { font-size:clamp(.69rem,2.6vw,1rem); padding:3px 4px; margin-top:3px; }

@@ -7,8 +7,8 @@
 <title>트럼프 카드 기억 | Jake의 기억력 훈련실</title>
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="card-memory.css">
-<link rel="stylesheet" href="card-training.css?v=2">
-<script src="card-training.js?v=4" defer></script>
+<link rel="stylesheet" href="card-training.css?v=5">
+<script src="card-training.js?v=5" defer></script>
 </head>
 <body>
 <main class="page-shell card-lab">
@@ -38,6 +38,12 @@
         <button type="button" class="secondary" data-preset-size="4" data-preset-seconds="10">4장 · 10초</button>
         <button type="button" class="secondary" data-preset-size="4" data-preset-seconds="20">4장 · 20초</button>
         <button type="button" class="secondary" data-preset-size="6" data-preset-seconds="30">6장 · 30초</button>
+    </div>
+    <div class="settings" id="recall-order-setting">
+        <label>답변 순서 <select id="recall-order">
+            <option value="ordered">순서대로 풀기</option>
+            <option value="free">원하는 위치부터 풀기</option>
+        </select></label>
     </div>
     <div class="toggles">
         <label><input id="adaptive" type="checkbox" checked> 성적에 맞는 난이도 제안</label>
