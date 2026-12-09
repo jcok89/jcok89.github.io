@@ -3,7 +3,7 @@
 <style>
 :root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--line:#43516a;--text:#eef3fb;--muted:#b6c4da;--accent:#7dd3fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:16px}a{color:var(--accent)}h1{font-size:clamp(24px,5vw,34px);margin:12px 0}h2{font-size:20px}p{margin:8px 0}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px;background:#26344b;color:var(--text);min-height:44px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary,button.active{background:var(--accent);color:#102032;font-weight:700;border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #facc15;outline-offset:2px}label{display:block;margin:8px 0}input,textarea{max-width:100%}textarea{width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}.tile{text-align:center;overflow-wrap:anywhere}.face{display:inline-flex;background:#fff;color:#172033;border:2px solid #d8e0ec;border-radius:12px;width:94px;height:128px;flex-direction:column;justify-content:center;align-items:center;font-size:34px;font-weight:800;line-height:1.05;box-shadow:0 3px 10px #0003}.face.red{color:#c52335}.face.mini{width:48px;height:62px;font-size:20px;border-radius:7px}.face span{font-size:1.12em}.heroCard{text-align:center;padding:18px}.picture{font-size:48px}.big{font-size:26px;font-weight:800;overflow-wrap:anywhere}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.choices button{overflow-wrap:anywhere}.ok{color:#86efac}.bad{color:#fda4af}.sequence{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.seqItem{text-align:center;max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stats div{background:#26344b;padding:10px;border-radius:10px}.stats strong{display:block;font-size:23px}progress{width:100%;accent-color:var(--accent)}.sr{position:absolute;left:-10000px}#notice{min-height:24px} @media(max-width:480px){main{padding:10px}.panel{padding:12px}.face{width:76px;height:106px;font-size:28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:6px}.choices{gap:6px}}
 .mnemonicArt{display:inline-block;width:1.65em;height:1.65em;vertical-align:middle;flex:none;border-radius:.22em}.picture .mnemonicArt{width:2em;height:2em}.mnemonicLabel{display:inline-flex;align-items:center;gap:.32em;flex-wrap:wrap;justify-content:center;max-width:100%;vertical-align:middle}.mnemonicLabel .mnemonicArt{width:1.9em;height:1.9em}
-</style></head><body><main><a href="memory.html">← 기억력 훈련실</a><h1>♠ 트럼프 카드 연상 훈련</h1><p class="muted">카드 → 별명 → 이미지 → 이야기 → 카드. 먼저 나만의 52장 사전을 만드세요.</p><div id="summary" class="panel"></div><nav id="nav" aria-label="훈련 메뉴"></nav><div id="notice" role="status"></div><section id="app" class="panel"></section><footer class="muted">V0.1.5 · 이 브라우저에 저장됩니다. 기기를 바꿀 때 JSON 백업을 사용하세요.</footer></main>
+</style></head><body><main><a href="memory.html">← 기억력 훈련실</a><h1>♠ 트럼프 카드 연상 훈련</h1><p class="muted">카드 → 별명 → 이미지 → 이야기 → 카드. 먼저 나만의 52장 사전을 만드세요.</p><div id="summary" class="panel"></div><nav id="nav" aria-label="훈련 메뉴"></nav><div id="notice" role="status"></div><section id="app" class="panel"></section><footer class="muted">V0.1.6 · 이 브라우저에 저장됩니다. 기기를 바꿀 때 JSON 백업을 사용하세요.</footer></main>
 <script>
 'use strict';
 const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -14,11 +14,11 @@ const suggestions=[
     "엑스칼리버|🗡️✨|스페이드 A의 뾰족한 모양에서 아서 왕의 단 하나뿐인 전설의 검 엑스칼리버를 떠올린다.",
     "쌍절곤|🥢⛓️|숫자 2는 쇠사슬로 연결된 두 개의 검은 봉이다.",
     "삼지창|🔱|숫자 3은 삼지창의 세 갈래 날이다.",
-    "죽음의 배|⛴️💀|4의 소리인 사(死)를 단서로 저승으로 향하는 검은 배를 떠올린다.",
+    "저승사자|🕯️👤|숫자 4의 소리 ‘사(死)’를 단서로 검은 두건과 망토를 쓴 저승사자가 나타나는 모습을 떠올린다.",
     "클로(칼달린 장갑)|🧤🗡️|숫자 5는 다섯 손가락이다. 검은 장갑의 손가락 끝에 은빛 칼날이 달린 클로를 떠올린다.",
-    "해골주사위|💀🎲|숫자 6은 여섯 면이다. 해골 무늬가 새겨진 검은 주사위가 굴러가는 모습을 떠올린다.",
+    "검은호루라기|⚫📣|숫자 6의 둥근 고리가 검은 호루라기의 몸통이 된다. 짧은 입구로 불자 날카로운 소리가 난다.",
     "낫|🌙🪓|7의 꺾인 모양에서 사신이 휘두르는 초승달 모양의 낫을 떠올린다.",
-    "해골안경|💀👓|숫자 8의 두 둥근 부분은 해골이 쓰고 있는 검은 안경의 두 렌즈다.",
+    "해골|💀|숫자 8처럼 위에는 둥근 머리뼈, 아래에는 작은 턱뼈가 붙은 하얀 해골을 떠올린다.",
     "망치|🔨|9의 둥근 머리와 아래 손잡이가 거대한 망치로 변한다.",
     "교수대|🪵💀|숫자 10에서 1은 세로 기둥, 0은 둥근 고리를 떠올리게 한다. 검은 저승의 상징인 빈 교수대를 기억한다.",
     "죽음의 기사|💀🛡️|스페이드 J는 검은 갑옷과 해골 방패를 든 저승의 기사다.",
@@ -28,10 +28,10 @@ const suggestions=[
   [
     "장미|🌹|하트 A는 사랑을 상징하는 한 송이의 붉은 장미다.",
     "백조|🦢|2의 굽은 모양에서 우아한 백조의 목을 떠올린다.",
-    "세잎장미|🌹🍃🍃🍃|붉은 장미 한 송이의 줄기에 초록 잎이 정확히 세 장 달려 있다. 잎 세 장이 하트 3의 단서다.",
-    "사랑배|⛵❤️|하트 4는 사랑하는 연인이 타고 있는 붉은 하트 돛단배다.",
-    "사랑별|⭐❤️|다섯 꼭짓점을 가진 별 한가운데 붉은 하트가 빛난다.",
-    "붉은고기|🥩|숫자 6의 발음인 육(肉)과 하트의 붉은색을 연결해 선명한 붉은 고기 한 조각을 떠올린다.",
+    "천칭|⚖️|가운데 기둥 하나와 양쪽 접시 두 개, 세 부분으로 이루어진 천칭이 균형을 잡고 있다.",
+    "사랑|❤️|숫자 4를 ‘사랑’의 첫소리 ‘사’와 연결한다. 커다란 붉은 하트 하나가 두근거린다.",
+    "붉은고리|🔴⭕|숫자 5의 둥글게 굽은 부분이 닫히며 선명한 붉은 고리가 된다.",
+    "붉은호루라기|🔴📣|숫자 6의 둥근 고리가 붉은 호루라기의 몸통이 된다. 입에 대고 힘껏 불어 본다.",
     "칠석교|🌉💕|7월 7일 칠석에 두 연인이 만나는 사랑의 다리를 상상한다.",
     "빨간눈사람|⛄🔴|8처럼 눈덩이 두 개가 쌓인 빨간 눈사람을 떠올린다.",
     "큰빨간머리|👩‍🦰📏|숫자 9의 큰 둥근 부분은 유난히 큰 빨간 머리, 아래로 뻗은 부분은 빼빼한 몸이다.",
@@ -59,8 +59,8 @@ const suggestions=[
     "코끼리|🐘|클로버 A는 크고 강한 코끼리 한 마리와 기다란 코다.",
     "토끼|🐇|2는 쫑긋 선 토끼의 두 귀다.",
     "강아지|🐶|클로버의 세 둥근 부분을 강아지의 양쪽 귀와 얼굴로 떠올린다.",
-    "행운돛단배|⛵🍀|4는 네잎클로버, 행운의 초록 돛을 단 돛단배가 바람을 타고 나아간다.",
-    "검은손|🖐️⚫|숫자 5는 손가락 다섯 개다. 손바닥을 활짝 펼친 새까만 손을 떠올린다.",
+    "퍼머머리|🧑‍🦱|클로버 4를 보면 머리 위로 통통 튀는 굵은 퍼머 곱슬 네 개를 떠올린다.",
+    "검은고리|⚫⭕|숫자 5의 둥글게 굽은 부분이 닫혀 굵고 검은 고리가 된다. 귀걸이와 달리 틈이나 걸쇠 없이 완전히 닫혀 있다.",
     "검은꼬리원숭이|🐒⚫|6의 둥글게 말린 부분을 원숭이의 길고 검은 꼬리로 연결한다.",
     "기린|🦒|7의 긴 세로선과 꺾인 끝이 기린의 목과 머리가 된다.",
     "판다|🐼|8의 두 둥근 부분을 판다의 머리와 통통한 몸으로 연결한다.",
@@ -116,8 +116,20 @@ const artworkV3={
   }
 };
 const artworkV4={"♠5":{"oldName":"칼장갑","oldEmoji":"🧤🔪","oldReason":"다섯 손가락 끝마다 날카로운 칼날이 달린 장갑이다.","drawing":"<path d=\"M25 79L20 48Q19 39 27 40L36 54L35 35Q36 29 42 33L47 49L49 31Q54 27 59 34L60 51L66 37Q73 33 76 41L72 65L64 83Z\" fill=\"#39465b\" stroke=\"#192333\" stroke-width=\"3\"/><g fill=\"#b8d6e9\" stroke=\"#536579\" stroke-width=\"2\"><path d=\"M25 43L15 10L34 45Z\"/><path d=\"M39 35L36 5L48 37Z\"/><path d=\"M52 33L57 4L61 37Z\"/><path d=\"M69 40L85 14L77 46Z\"/></g>"},"♦2":{"oldName":"귀걸이","oldEmoji":"💎💎","oldReason":"숫자 2는 양쪽 귀에 하나씩 달린 보석 귀걸이 한 쌍이다.","drawing":"<g stroke=\"#b87816\" stroke-width=\"4\" fill=\"none\"><circle cx=\"29\" cy=\"25\" r=\"12\"/><circle cx=\"67\" cy=\"25\" r=\"12\"/></g><g fill=\"#28b9eb\" stroke=\"#12638c\" stroke-width=\"2\"><path d=\"M29 39L45 57L29 81L13 57Z\"/><path d=\"M67 39L83 57L67 81L51 57Z\"/></g><path d=\"M29 39L29 81M13 57H45M67 39V81M51 57H83\" stroke=\"#d2f8ff\" stroke-width=\"2\"/>"},"♦6":{"oldName":"주사위","oldEmoji":"🎲","oldReason":"6은 여섯 면을 가진 보석 주사위다.","drawing":"<rect x=\"13\" y=\"13\" width=\"70\" height=\"70\" rx=\"13\" fill=\"#efbb32\" stroke=\"#946017\" stroke-width=\"4\"/><rect x=\"19\" y=\"19\" width=\"58\" height=\"58\" rx=\"9\" fill=\"#ffe07a\"/><g fill=\"#168ecb\" stroke=\"#125e91\" stroke-width=\"2\"><path d=\"M32 21l7 7-7 7-7-7Z\"/><path d=\"M64 21l7 7-7 7-7-7Z\"/><path d=\"M32 41l7 7-7 7-7-7Z\"/><path d=\"M64 41l7 7-7 7-7-7Z\"/><path d=\"M32 61l7 7-7 7-7-7Z\"/><path d=\"M64 61l7 7-7 7-7-7Z\"/></g>"},"♣5":{"oldName":"원숭이","oldEmoji":"🐒","oldReason":"5는 다섯 손가락으로 나뭇가지를 붙잡은 원숭이다.","drawing":"<path d=\"M32 83L25 67L11 48Q8 41 15 38Q20 37 31 51L29 22Q29 13 36 13Q42 13 42 22L44 43L46 13Q47 5 54 7Q60 8 59 17L58 42L65 19Q68 11 74 15Q79 18 76 27L70 47L82 36Q88 32 91 38Q93 42 88 48L75 66L70 83Z\" fill=\"#202733\" stroke=\"#070b13\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M36 59Q50 50 65 60\" fill=\"none\" stroke=\"#667184\" stroke-width=\"3\"/>"},"♣9":{"oldName":"고래","oldEmoji":"🐋","oldReason":"9의 둥근 몸과 휘어진 꼬리를 고래로 상상한다.","drawing":"<path d=\"M12 63Q16 25 48 19L55 8L62 23Q79 27 83 42L94 46L83 52Q72 63 59 62L42 76L40 63Q27 68 18 79L5 84L9 71L2 65Z\" fill=\"#46b8df\" stroke=\"#17618e\" stroke-width=\"2.5\"/><path d=\"M22 65Q42 47 69 54\" stroke=\"#e8fbff\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"74\" cy=\"39\" r=\"3\" fill=\"#152a40\"/>"},"♣J":{"oldName":"해적","oldEmoji":"🏴‍☠️","oldReason":"클로버 J는 해적기를 휘날리는 해적 선장이다.","drawing":"<path d=\"M58 20C33 7 15 28 17 52C18 77 44 88 64 75C83 63 85 39 72 25\" fill=\"none\" stroke=\"#111722\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M37 20Q20 28 23 52\" fill=\"none\" stroke=\"#77808b\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M58 20Q65 16 72 25\" fill=\"none\" stroke=\"#89939e\" stroke-width=\"3\"/>"}};
+// Use the same silhouette for the two whistles and the two closed rings; color distinguishes their suits.
+const whistleArt=color=>`<path d="M48 31H83V47H65A27 27 0 1 1 48 31Z" fill="${color}" stroke="#151b25" stroke-width="3"/><circle cx="42" cy="58" r="11" fill="#fff6df" stroke="#151b25" stroke-width="2"/><path d="M69 37H78" stroke="#fff6df" stroke-width="3" stroke-linecap="round"/>`;
+const ringArt=color=>`<circle cx="48" cy="48" r="28" fill="none" stroke="${color}" stroke-width="13"/><path d="M26 36a25 25 0 0 1 16-12" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>`;
+const revisedNicknameIds=['♠4','♠6','♠8','♥3','♥4','♥5','♥6','♣4','♣5'];
+const nicknameArt={
+  '♠4':{drawing:'<path d="M15 86L25 45Q29 17 48 8Q67 17 71 45L81 86Z" fill="#202331" stroke="#090d16" stroke-width="3"/><path d="M35 44Q48 26 61 44L58 62H38Z" fill="#eee6d4"/><path d="M40 48H44M52 48H56M44 58H52" stroke="#151923" stroke-width="3" stroke-linecap="round"/><path d="M28 78L38 67M68 78L58 67" stroke="#60677b" stroke-width="3"/>'},
+  '♠6':{drawing:whistleArt('#242934')},
+  '♥6':{drawing:whistleArt('#e44150')},
+  '♥5':{drawing:ringArt('#d82138')},
+  '♣5':{drawing:ringArt('#202331')},
+  '♣4':{drawing:'<path d="M26 42H70V58C70 87 26 87 26 58Z" fill="#d9996a"/><g fill="#4a291e" stroke="#2b1712" stroke-width="2"><circle cx="26" cy="38" r="13"/><circle cx="41" cy="27" r="14"/><circle cx="58" cy="27" r="14"/><circle cx="71" cy="38" r="13"/></g><path d="M38 55h1m18 0h1m-17 12q7 6 14 0" stroke="#34241d" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+};
 function mnemonicImage(cardId,value){
-  const a=artworkV4[cardId]||artworkV3[cardId],preset=byId[cardId].options[0];
+  const a=revisedNicknameIds.includes(cardId)?nicknameArt[cardId]:(artworkV4[cardId]||artworkV3[cardId]),preset=byId[cardId].options[0];
   if(!a||norm(value.name)!==norm(preset.name)||value.emoji!==preset.emoji)return node('span',value.emoji);
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 96 96');svg.setAttribute('class','mnemonicArt');
@@ -175,7 +187,7 @@ function refreshMnemonicArtV3(d){
   d.mnemonicArtRevision=3;
   return prior;
 }
-function refreshMnemonicArt(d){
+function refreshMnemonicArtV4(d){
  const prior=refreshMnemonicArtV3(d);
  if(d.mnemonicArtRevision>=4)return prior;
  for(const [id,a] of Object.entries(artworkV4)){
@@ -187,6 +199,26 @@ function refreshMnemonicArt(d){
   v.emoji=p.emoji;v.reason=p.reason;prior.updated++;
  }
  d.mnemonicArtRevision=4;return prior;
+}
+// Apply Jake's nine explicit nickname changes once to registered cards, keeping their review history.
+function refreshMnemonicArt(d){
+  const prior=refreshMnemonicArtV4(d);
+  if(d.mnemonicArtRevision>=5)return prior;
+  const changes=revisedNicknameIds;
+  for(const id of changes){
+    const v=d.cards[id], preset=byId[id].options[0];
+    if(!v)continue;
+    const rename=norm(v.name)!==norm(preset.name);
+    if(rename&&Object.entries(d.cards).some(([otherId,other])=>otherId!==id&&norm(other.name)===norm(preset.name))){
+      prior.skipped++;continue;
+    }
+    if(rename||v.emoji!==preset.emoji||v.reason!==preset.reason){
+      v.name=preset.name;v.emoji=preset.emoji;v.reason=preset.reason;
+      prior.renamed+=Number(rename);prior.updated++;
+    }
+  }
+  d.mnemonicArtRevision=5;
+  return prior;
 }
 const refreshed=refreshMnemonicArt(data);
 if((refreshed.updated||refreshed.skipped)&&save())notify('추천 별명 '+refreshed.renamed+'장 변경, 이미지·설명 '+refreshed.updated+'장 갱신. 기존 학습 기록 유지.'+(refreshed.skipped?' 중복 별명 '+refreshed.skipped+'장은 변경하지 않았습니다.':''));
