@@ -36,3 +36,9 @@
 .card-lab .board:not(.chunked), .card-lab .zone { grid-template-columns: repeat(var(--card-columns,5),minmax(0,1fr)); }
 
 .slot .mini { font-size:clamp(.69rem,2.6vw,1rem); padding:3px 4px; margin-top:3px; }
+
+/* Scale the symbols independently of the card grid and rank text. */
+.suit-mark { display:block; flex:none; width:1.4em; height:1.4em; }
+.slot > .suit-mark { width:1.45em; height:1.45em; }
+.mini:has(.suit-mark) { display:inline-flex; align-items:center; gap:.15em; vertical-align:middle; }
+.slot .mini:has(.suit-mark) { padding-inline:2px; }
