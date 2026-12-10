@@ -256,7 +256,7 @@ function drawBoard(face, active, current){
         slot.append(element('span',show?ranks[id%13]:String(i+1)));
         if(validId(entered))slot.append(mini(entered));
         if(show){
-            slot.append(element('span',suits[Math.floor(id/13)]),element('span',String(i+1),'slot-id'));
+            slot.append(suitMark(id),element('span',String(i+1),'slot-id'));
             if(cfg.palace){
                 const override=hints[id];
                 slot.append(element('span',typeof override==='string'&&override?override:images[id%13]+' '+suitImages[Math.floor(id/13)],'slot-note'));
@@ -281,7 +281,32 @@ function drawHintEditor(panel){
     }));
     panel.append(details);
 }
-function mini(id){return element('span',cardText(id),'mini'+(red(id)?' red':''));}
+function suitMark(id){
+    const index=Math.floor(id/13);
+    const paths=[
+        'M12 1C9 5 1 9 1 15A5 5 0 0 0 10 18L8 23H16L14 18A5 5 0 0 0 23 15C23 9 15 5 12 1Z',
+        'M12 22C9 19 1 13 1 7A6 6 0 0 1 12 4A6 6 0 0 1 23 7C23 13 15 19 12 22Z',
+        'M12 1L22 12L12 23L2 12Z',
+        'M12 1A5 5 0 0 1 16 9A5.5 5.5 0 1 1 14 18L16 23H8L10 18A5.5 5.5 0 1 1 8 9A5 5 0 0 1 12 1Z'
+    ];
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','suit-mark');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',paths[index]);
+    path.setAttribute('fill','currentColor');
+    svg.append(path);
+    return svg;
+}
+function mini(id){
+    const badge=element('span',undefined,'mini'+(red(id)?' red':''));
+    badge.setAttribute('role','img');
+    badge.setAttribute('aria-label',cardName(id));
+    badge.append(element('span',ranks[id%13]),suitMark(id));
+    return badge;
+}
 function answer(id){
     if(paused||session.phase!=='recall')return;
     const {cfg,targets,cursor,answers}=session;
