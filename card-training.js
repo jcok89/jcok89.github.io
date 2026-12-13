@@ -430,11 +430,22 @@ function metrics(container,r){
     container.append(grid);
     note(container,'관찰 '+time(r.observeMs)+' · 회상 '+time(r.recallMs)+' · '+r.n+'문제');
 }
+function reviewNickname(id, registered){
+    if(!validId(id))return '';
+    const suit=Math.floor(id/13), rank=id%13;
+    const name=registered?.[suits[suit]+ranks[rank]]?.name;
+    if(typeof name==='string'&&name.trim())return name.trim();
+    return typeof cardAssociationSuggestions==='undefined'?'':cardAssociationSuggestions[suit]?.[rank]?.split('|')[0]??'';
+}
 function drawResult(){
     const {latest:r,first:f,cfg,cards,targets,attempt,answers}=session;
     $('result-title').textContent=attempt?'재도전 결과 · '+attempt+'회차':'3. 첫 회상 결과';
     const summary=$('summary'), grid=$('review-grid'), actions=$('result-actions');
     summary.replaceChildren();grid.replaceChildren();actions.replaceChildren();
+    let registered;
+    try{registered=JSON.parse(localStorage.getItem('jake-card-association-v01'))?.cards;}catch{}
+    const nickname=id=>reviewNickname(id,registered);
+    const described=id=>{const name=nickname(id);return cardText(id)+(name?' ('+name+')':'');};
     metrics(summary,r);
     if(attempt){
         const same=targets.length===cards.length;
@@ -446,7 +457,7 @@ function drawResult(){
     }
     if(r.displaced!==null)note(summary,'기억했지만 다른 자리에 놓음 '+r.displaced+'장 · 이번 출제 카드 중 기억하지 못함 '+r.forgotten.length+'장');
     if(cfg.mode!=='where'){
-        if(r.forgotten.length)note(summary,'기억하지 못한 카드: '+r.forgotten.map(cardText).join(', '));
+        if(r.forgotten.length)note(summary,'기억하지 못한 카드: '+r.forgotten.map(described).join(', '));
         if(r.outside.length)note(summary,'배치에 없던 카드 선택: '+r.outside.map(cardText).join(', '));
         if(cfg.mode==='what'&&targets.length<cards.length){
             const other=answers.filter(id=>cards.includes(id)&&!targets.some(i=>cards[i]===id));
@@ -457,7 +468,7 @@ function drawResult(){
         grid.append(element('h3','오답 확인'));
         const list=element('ul',undefined,'review-list');
         r.missed.forEach(i=>list.append(element('li',
-            (i+1)+'번 · 정답 '+cardText(cards[i])+
+            (i+1)+'번 · 정답 '+described(cards[i])+
             (cfg.mode==='both'?' / 내 답 '+cardText(answers[i]):cfg.mode==='where'?
                 ' / 내 답 '+(answers[i]===null?'응답 없음':(answers[i]+1)+'번'):''))));
         grid.append(list);
@@ -471,6 +482,7 @@ function drawResult(){
         const missed=r.missed.includes(i);
         const item=element('li',undefined,'review-tile'+(missed?' missed':''));
         item.append(element('small',(i+1)+'번'+(missed?' · 오답':'')),mini(id));
+        if(missed&&nickname(id))item.append(element('small',nickname(id)));
         layout.append(item);
     });
     preview.append(layout);grid.append(preview);
