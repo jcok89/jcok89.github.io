@@ -4,80 +4,18 @@
 :root{color-scheme:dark;--bg:#101827;--panel:#1b2638;--line:#43516a;--text:#eef3fb;--muted:#b6c4da;--accent:#7dd3fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:16px}a{color:var(--accent)}h1{font-size:clamp(24px,5vw,34px);margin:12px 0}h2{font-size:20px}p{margin:8px 0}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px;background:#26344b;color:var(--text);min-height:44px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary,button.active{background:var(--accent);color:#102032;font-weight:700;border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #facc15;outline-offset:2px}label{display:block;margin:8px 0}input,textarea{max-width:100%}textarea{width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px}.tile{text-align:center;overflow-wrap:anywhere}.face{display:inline-flex;background:#fff;color:#172033;border:2px solid #d8e0ec;border-radius:12px;width:94px;height:128px;flex-direction:column;justify-content:center;align-items:center;font-size:34px;font-weight:800;line-height:1.05;box-shadow:0 3px 10px #0003}.face.red{color:#c52335}.face.mini{width:48px;height:62px;font-size:20px;border-radius:7px}.face span{font-size:1.12em}.heroCard{text-align:center;padding:18px}.picture{font-size:48px}.big{font-size:26px;font-weight:800;overflow-wrap:anywhere}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.choices button{overflow-wrap:anywhere}.ok{color:#86efac}.bad{color:#fda4af}.sequence{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.seqItem{text-align:center;max-width:120px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stats div{background:#26344b;padding:10px;border-radius:10px}.stats strong{display:block;font-size:23px}progress{width:100%;accent-color:var(--accent)}.sr{position:absolute;left:-10000px}#notice{min-height:24px} @media(max-width:480px){main{padding:10px}.panel{padding:12px}.face{width:76px;height:106px;font-size:28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{padding:6px}.choices{gap:6px}}
 .mnemonicArt{display:inline-block;width:1.65em;height:1.65em;vertical-align:middle;flex:none;border-radius:.22em}.picture .mnemonicArt{width:2em;height:2em}.mnemonicLabel{display:inline-flex;align-items:center;gap:.32em;flex-wrap:wrap;justify-content:center;max-width:100%;vertical-align:middle}.mnemonicLabel .mnemonicArt{width:1.9em;height:1.9em}
 </style></head><body><main><a href="memory.html">← 기억력 훈련실</a><h1>♠ 트럼프 카드 연상 훈련</h1><p class="muted">카드 → 별명 → 이미지 → 이야기 → 카드. 먼저 나만의 52장 사전을 만드세요.</p><div id="summary" class="panel"></div><nav id="nav" aria-label="훈련 메뉴"></nav><div id="notice" role="status"></div><section id="app" class="panel"></section><footer class="muted">V0.1.7 · 이 브라우저에 저장됩니다. 기기를 바꿀 때 JSON 백업을 사용하세요.</footer></main>
+<script src="card-association-suggestions.js?v=1"></script>
 <script>
 'use strict';
 const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const suits=['♠','♥','♦','♣'];
-// Primary suggestions are deliberately distinct; each group is a mnemonic family, not a rule.
-const suggestions=[
-  [
-    "엑스칼리버|🗡️✨|스페이드 A의 뾰족한 모양에서 아서 왕의 단 하나뿐인 전설의 검 엑스칼리버를 떠올린다.",
-    "쌍절곤|🥢⛓️|숫자 2는 쇠사슬로 연결된 두 개의 검은 봉이다.",
-    "삼지창|🔱|숫자 3은 삼지창의 세 갈래 날이다.",
-    "저승사자|🕯️👤|숫자 4의 소리 ‘사(死)’를 단서로 검은 두건과 망토를 쓴 저승사자가 나타나는 모습을 떠올린다.",
-    "클로(칼달린 장갑)|🧤🗡️|숫자 5는 다섯 손가락이다. 검은 장갑의 손가락 끝에 은빛 칼날이 달린 클로를 떠올린다.",
-    "검은호루라기|⚫📣|숫자 6의 둥근 고리가 검은 호루라기의 몸통이 된다. 짧은 입구로 불자 날카로운 소리가 난다.",
-    "낫|🌙🪓|7의 꺾인 모양에서 사신이 휘두르는 초승달 모양의 낫을 떠올린다.",
-    "해골|💀|숫자 8처럼 위에는 둥근 머리뼈, 아래에는 작은 턱뼈가 붙은 하얀 해골을 떠올린다.",
-    "망치|🔨|9의 둥근 머리와 아래 손잡이가 거대한 망치로 변한다.",
-    "교수대|🪵💀|숫자 10에서 1은 세로 기둥, 0은 둥근 고리를 떠올리게 한다. 검은 저승의 상징인 빈 교수대를 기억한다.",
-    "죽음의 기사|💀🛡️|스페이드 J는 검은 갑옷과 해골 방패를 든 저승의 기사다.",
-    "페르세포네|🌑🌺|스페이드 Q는 저승의 여왕. 어두운 배경에 꽃을 든 페르세포네를 떠올린다.",
-    "하데스|👑💀|스페이드 K는 해골 왕관을 쓴 저승의 왕 하데스다."
-  ],
-  [
-    "장미|🌹|하트 A는 사랑을 상징하는 한 송이의 붉은 장미다.",
-    "백조|🦢|2의 굽은 모양에서 우아한 백조의 목을 떠올린다.",
-    "천칭|⚖️|가운데 기둥 하나와 양쪽 접시 두 개, 세 부분으로 이루어진 천칭이 균형을 잡고 있다.",
-    "사랑|❤️|숫자 4를 ‘사랑’의 첫소리 ‘사’와 연결한다. 커다란 붉은 하트 하나가 두근거린다.",
-    "붉은갈고리|🔴🪝|숫자 5의 아래쪽처럼 굽은 붉은 갈고리다. 정육점에서처럼 위에 매달린 갈고리의 열린 아래쪽 끝에 물건을 건다.",
-    "붉은호루라기|🔴📣|숫자 6의 둥근 고리가 붉은 호루라기의 몸통이 된다. 입에 대고 힘껏 불어 본다.",
-    "칠석교|🌉💕|7월 7일 칠석에 두 연인이 만나는 사랑의 다리를 상상한다.",
-    "빨간눈사람|⛄🔴|8처럼 눈덩이 두 개가 쌓인 빨간 눈사람을 떠올린다.",
-    "큰빨간머리|👩‍🦰📏|숫자 9의 큰 둥근 부분은 유난히 큰 빨간 머리, 아래로 뻗은 부분은 빼빼한 몸이다.",
-    "해바라기|🌻|10의 1은 줄기, 0은 둥근 해바라기 꽃이다.",
-    "붉은.기사|🛡️❤️|하트 J는 붉은 갑옷과 하트 방패를 든 기사다.",
-    "하트퀸|👸❤️|하트 Q는 붉은 하트 왕관을 쓴 여왕이다.",
-    "사자|🦁|하트 K는 붉은빛 갈기를 자랑하는 동물의 왕 사자다."
-  ],
-  [
-    "다이아몬드|💎|다이아몬드 A는 단 하나의 반짝이는 다이아몬드다.",
-    "보석귀걸이|💎✨|숫자 2는 한 쌍을 뜻한다. 금빛 고리에 파란 보석이 매달린 귀걸이 두 개를 떠올린다.",
-    "피라미드|🔺|숫자 3은 삼각형으로 보이는 거대한 피라미드다.",
-    "보물상자|🎁💰|4의 각진 모양에서 네모난 황금 보물상자를 떠올린다.",
-    "오각별|🌟|5는 다섯 꼭짓점이 번쩍이는 황금빛 별이다.",
-    "보물주사위|🎲💎|숫자 6은 주사위의 여섯 면이다. 황금 몸체에 파란 보석 점이 박힌 보물주사위를 떠올린다.",
-    "황금도끼|🪓🟨|7의 꺾인 모양을 손잡이와 황금 도끼날로 연결한다.",
-    "명품안경|👓💎|8의 두 원이 보석으로 장식된 명품 안경의 렌즈가 된다.",
-    "붉은풍선|🎈|9의 둥근 머리와 아래 줄을 붉은 풍선으로 연결한다.",
-    "황금산|⛰️🪙✨|숫자 10의 1은 뾰족한 산봉우리, 0은 둥근 금화다. 산 전체가 황금으로 반짝인다.",
-    "황금기사|🛡️🟨|다이아몬드 J는 눈부신 황금 갑옷과 황금 방패를 든 기사다.",
-    "보석여왕|👸💎|다이아몬드 Q는 온몸을 반짝이는 보석으로 치장한 여왕이다.",
-    "황금 왕관|👑|다이아몬드 K는 보석이 박힌 왕의 황금 왕관이다."
-  ],
-  [
-    "코끼리|🐘|클로버 A는 크고 강한 코끼리 한 마리와 기다란 코다.",
-    "토끼|🐇|2는 쫑긋 선 토끼의 두 귀다.",
-    "강아지|🐶|클로버의 세 둥근 부분을 강아지의 양쪽 귀와 얼굴로 떠올린다.",
-    "퍼머머리|🧑‍🦱|클로버 4를 보면 머리 위로 통통 튀는 굵은 퍼머 곱슬 네 개를 떠올린다.",
-    "검은갈고리|⚫🪝|숫자 5의 아래쪽처럼 굽은 검은 쇠갈고리다. 정육점에서처럼 위에 매달린 갈고리의 열린 아래쪽 끝에 물건을 건다.",
-    "검은꼬리원숭이|🐒⚫|6의 둥글게 말린 부분을 원숭이의 길고 검은 꼬리로 연결한다.",
-    "기린|🦒|7의 긴 세로선과 꺾인 끝이 기린의 목과 머리가 된다.",
-    "판다|🐼|8의 두 둥근 부분을 판다의 머리와 통통한 몸으로 연결한다.",
-    "돌고래|🐬|숫자 9의 둥근 부분은 돌고래의 몸, 휘어진 꼬리는 물 위로 뛰어오르는 돌고래의 꼬리다.",
-    "펭귄|🐧|1처럼 곧게 서 있는 펭귄과 0처럼 둥근 배를 떠올린다.",
-    "검은 귀걸이|⚫⭕|J의 아래쪽이 구부러진 모양을 검은 금속 고리 귀걸이 하나로 연결한다. 보석귀걸이와 달리 보석 없이 검은 고리만 있다.",
-    "마녀|🧙‍♀️|클로버 Q는 초록 숲에서 마법을 부리는 마녀다.",
-    "고릴라|🦍|클로버 K는 힘이 센 정글의 왕 고릴라다."
-  ]
-];
 const alternatives=[
 ['창|🗡️|방패|🛡️','가위|✂️|젓가락|🥢','삼각자|📐|포크|🍴','책상|🪑|자동차|🚗','손|✋|빗|🪮','열쇠|🔑|고리|⭕','부메랑|🪃|곡괭이|⛏️','쌍안경|🔭|수갑|⛓️','국자|🥄|프라이팬|🍳','볼링공|🎳|계산기|🧮','우산|☂️|지팡이|🦯','테니스채|🎾|거울|🪞','가위손|✂️|톱|🪚'],
 ['튤립|🌷|사과|🍎','오리|🦆|신발|👟','세잎풀|☘️|체리|🍒','꽃잎|🌸|창문|🪟','손바닥|🖐️|단풍잎|🍁','소라|🐚|뱀|🐍','북두칠성|✨|번개|⚡','호박|🎃|땅콩|🥜','해파리|🪼|씨앗|🌱','나무|🌳|꽃다발|💐','부리새|🐦|독수리|🦅','요정|🧚|공주|👸','호랑이|🐅|용|🐉'],
 ['수정|🔮|루비|🔴','쌍반지|💍|쌍보석|💎','삼각보석|🔺|이집트 신전|🏛️','벽돌|🧱|금고|🔐','오각형|⬟|별목걸이|📿','육각너트|🔩|육각보석|💎','행운부적|🧿|잭팟|🎰','고글|🥽|팔찌|📿','막대사탕|🍭|꼬리별|☄️','동전지갑|👛|메달|🏅','광대|🤡|기사|🤺','왕비|👸|여신|🗽','왕좌|🪑|황제|🤴'],
 ['매머드|🦣|코뿔소|🦏','캥거루|🦘|사슴|🦌','늑대|🐺|여우|🦊','표범|🐆|얼룩말|🦓','침팬지|🐒|오랑우탄|🦧','오징어|🦑|나무늘보|🦥','타조|🐦|학|🪽','곰|🐻|코알라|🐨','돌고래|🐬|상어|🦈','물개|🦭|수달|🦦','선장|🧑‍✈️|닌자|🥷','마법사|🧙|유령|👻','킹콩|🦍|괴물|👹']
 ];
-const deck=suits.flatMap((s,si)=>ranks.map((rank,ri)=>{const [name,emoji,reason]=suggestions[si][ri].split('|'),[a,ae,b,be]=alternatives[si][ri].split('|');return {id:s+rank,s,rank,red:si===1||si===2,options:[{name,emoji,reason},{name:a,emoji:ae,reason:''},{name:b,emoji:be,reason:''}]}}));
+const deck=suits.flatMap((s,si)=>ranks.map((rank,ri)=>{const [name,emoji,reason]=cardAssociationSuggestions[si][ri].split('|'),[a,ae,b,be]=alternatives[si][ri].split('|');return {id:s+rank,s,rank,red:si===1||si===2,options:[{name,emoji,reason},{name:a,emoji:ae,reason:''},{name:b,emoji:be,reason:''}]}}));
 const byId=Object.fromEntries(deck.map(c=>[c.id,c]));
 const KEY='jake-card-association-v01';const fresh=()=>({version:1,cards:{},stories:[]});
 let data=fresh(),mode='catalog',editing=null,filter='all',session=null,story=null,timer=null;
